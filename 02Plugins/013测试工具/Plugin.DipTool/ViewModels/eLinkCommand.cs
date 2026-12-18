@@ -1,0 +1,31 @@
+namespace Plugin.DipTool.ViewModels
+{
+    public enum eLinkCommand
+    {
+        InputImageLink,
+        OpenFile,
+        JIA_ZHUA_HAOLINK,
+        KW_JIAN_GELINK,
+        JIA_ZHUA_SHULINK,
+        CJPCLINK,
+        FPXXLINK,
+        X1DWLINK,
+        YDDWLINK,
+        M1CLINK,
+        M2CLINK,
+        M1LINK,
+        M2LINK,
+        LLDWLINK,
+        ROTBOTCALXLINK,
+        ROTBOTCALYLINK,
+        CAL_CXLINK,
+        CAL_CYLINK,
+        FPWZXLINK,
+        XLINK,
+        YLINK,
+        CLINK,
+        X_OFFSET_LINK,
+        Y_OFFSET_LINK,
+        MAX_OFFSET_LINK
+    }
+}

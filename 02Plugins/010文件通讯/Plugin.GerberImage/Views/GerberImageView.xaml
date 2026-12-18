@@ -1,0 +1,78 @@
+﻿<vb:ModuleViewBase x:Class="Plugin.GerberImage.Views.GerberImageView"
+                   xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                   xmlns:vb="clr-namespace:VM.Start.Core;assembly=VM.Start"
+                   xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls"
+                   xmlns:cvt="clr-namespace:VM.Start.Assets.Converter;assembly=VM.Start"
+                   xmlns:viewModels1="clr-namespace:Plugin.GerberImage.ViewModels"
+                   Icon="/Plugin.CreateString;component/Assets/Images/Tool/CreateString.png"
+                   Height="680" Width="800"
+                   Loaded="ModuleViewBase_Loaded">
+    <Window.DataContext>
+        <viewModels1:GerberImageViewModel></viewModels1:GerberImageViewModel>
+    </Window.DataContext>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition />
+            <RowDefinition Height="55" />
+        </Grid.RowDefinitions>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition MinWidth="200" Width="Auto"></ColumnDefinition>
+                <ColumnDefinition Width="Auto"></ColumnDefinition>
+                <ColumnDefinition Width="*"></ColumnDefinition>
+            </Grid.ColumnDefinitions>
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"></RowDefinition>
+                    <RowDefinition Height="Auto"></RowDefinition>
+                    <RowDefinition Height="*"></RowDefinition>
+                    <RowDefinition Height="Auto"></RowDefinition>
+                </Grid.RowDefinitions>
+                <TextBlock FontWeight="Heavy" FontSize="20">文件列表</TextBlock>
+                <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="10">
+                    <TextBlock Text="显示窗体" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    <ComboBox HorizontalAlignment="Center" VerticalAlignment="Center" BorderThickness="0 0 0 1" Width="200" Margin="5 0"
+                              SelectedIndex="{Binding DispViewID}" ItemsSource="{Binding CanvasList}"/>
+                </StackPanel>
+                <ListBox x:Name="FileListBox" Margin="5" Grid.Row="2" SelectedItem="{Binding SelectedFile}" ItemsSource="{Binding FileList}"></ListBox>
+                <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right">
+                    <TextBlock Margin="5">DPI:</TextBlock>
+                    <TextBox Text="{Binding Dpi}" Margin="5"></TextBox>
+                    <mah:ToggleSwitch Margin="5" IsOn="{Binding IsTop}" OnContent="Top" OffContent="Bottom"></mah:ToggleSwitch>
+                    <mah:ToggleSwitch Margin="5" IsOn="{Binding IsSingleFileRender}" OnContent="单文件渲染" OffContent="全部渲染"></mah:ToggleSwitch>
+                    <Button Margin="5" Command="{Binding AddFileCommand}">添加</Button>
+                    <Button Margin="5" Command="{Binding RemoveFileCommand}" CommandParameter="{Binding SelectedItem,ElementName=FileListBox}">删除</Button>
+                </StackPanel>
+            </Grid>
+            <GridSplitter Grid.Column="1"></GridSplitter>
+            <Grid Grid.Column="2">
+                <WindowsFormsHost Margin="5"  x:Name="winFormHost">
+                </WindowsFormsHost>
+            </Grid>
+        </Grid>
+        <Border Grid.Row="1" BorderBrush="White" BorderThickness="0 0.5 0 0">
+            <DockPanel LastChildFill="True">
+                <StackPanel Margin="10 0 0 0" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <TextBlock>
+                        <Run Text="耗时:" />
+                        <Run Text="{Binding ModuleParam.ElapsedTime}" />
+                        <Run Text="ms" />
+                    </TextBlock>
+                    <TextBlock>
+                        <Run Text="状态:" />
+                        <Run Text="{Binding ModuleParam.Status,Converter={StaticResource StatusConverter}}" />
+                    </TextBlock>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button x:Name="BtnExecute" Content="执行" HorizontalAlignment="Right" Margin="10 0"
+                            Command="{Binding ExecuteCommand}" />
+                    <Button x:Name="BtnCancel" Content="取消" HorizontalAlignment="Right" Margin="10 0" Click="btnCancel_Click" />
+                    <Button x:Name="BtnConfirm" Content="确认" HorizontalAlignment="Right" Margin="10 0"
+                            Command="{Binding ConfirmCommand}"
+                            Background="#FFFF2000" BorderBrush="#FFFF2000" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+    </Grid>
+</vb:ModuleViewBase>

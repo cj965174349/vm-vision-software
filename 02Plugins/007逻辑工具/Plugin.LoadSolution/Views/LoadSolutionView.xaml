@@ -1,0 +1,95 @@
+﻿<vb:ModuleViewBase x:Class="Plugin.LoadSolution.Views.LoadSolutionView"
+                   xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                   xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                   xmlns:cvt="clr-namespace:VM.Start.Assets.Converter;assembly=VM.Start"
+                   xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls"
+                   xmlns:vm="clr-namespace:Plugin.LoadSolution.ViewModels"
+                   xmlns:vb="clr-namespace:VM.Start.Core;assembly=VM.Start"
+                   xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                   mc:Ignorable="d"
+                   Icon="/Plugin.LoadSolution;component/Assets/Images/Tool/LoadSolution.png"
+                   ShowMaxRestoreButton="False"
+                   ShowMinButton="False"
+                   WindowStartupLocation="CenterScreen"
+                   ResizeMode="CanResizeWithGrip"
+                   Height="400"
+                   Width="430" Loaded="ModuleViewBase_Loaded">
+    
+    <Window.DataContext>
+        <vm:LoadSolutionViewModel/>
+    </Window.DataContext>
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary>
+                    <cvt:StatusConverter x:Key="StatusConverter" />
+                </ResourceDictionary>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition />
+            <RowDefinition Height="55" />
+        </Grid.RowDefinitions>
+        <StackPanel Margin="20" HorizontalAlignment="Center" Orientation="Vertical" VerticalAlignment="Center">
+            <StackPanel Orientation="Horizontal" Margin=" 0 10">
+                <TextBlock Text="PLC通讯:" VerticalAlignment="Center" Width="50"/>
+                <ComboBox Width="120" BorderThickness="0 0 0 1" 
+                          ItemsSource="{Binding ComKeys}" SelectedItem="{Binding CurKey}"/>
+            </StackPanel>
+            
+            <!-- <StackPanel Orientation="Horizontal" Margin="0 20"  -->
+            <!--             HorizontalAlignment="Left" VerticalAlignment="Center" x:Name="sLink"> -->
+            <!--     <TextBlock Text="项目号：" VerticalAlignment="Center" Width="50"/> -->
+            <!--     <TextBox Text="{Binding VarValueLinkText}" -->
+            <!--              MinWidth="120" -->
+            <!--              Style="{StaticResource LinkTextBox}" -->
+            <!--              mah:TextBoxHelper.LinkButtonCommand="{Binding LinkCommand,Mode=OneWay}" -->
+            <!--              mah:TextBoxHelper.LinkButtonCommandParameter="{x:Static vm:eLinkCommand.VarValueLinK}" -->
+            <!--              mah:TextBoxHelper.Watermark="string" -->
+            <!--              VerticalAlignment="Center" HorizontalAlignment="Center" Margin="5 0" /> -->
+            <!-- </StackPanel> -->
+            <StackPanel Orientation="Horizontal" Margin="0 20" Height="30"
+                        HorizontalAlignment="Left" VerticalAlignment="Center">
+                <TextBlock Text="读取地址:" VerticalAlignment="Center" Width="50"/>
+                <TextBox Width="120" Text="{Binding AddrRead}"
+                         VerticalAlignment="Center" HorizontalAlignment="Center" Margin="5 0"></TextBox>
+                <TextBlock Text="{Binding CurrentModel}" Margin="5"></TextBlock>
+                
+            </StackPanel>
+            
+            <StackPanel Orientation="Horizontal" Margin="0 20" Height="30"
+                        HorizontalAlignment="Left" VerticalAlignment="Center">
+                <TextBlock Text="写入地址:" VerticalAlignment="Center" Width="50"/>
+                <TextBox Width="120" Text="{Binding AddrWrite}"
+                         VerticalAlignment="Center" HorizontalAlignment="Center" Margin="5 0"></TextBox>
+            </StackPanel>
+
+        </StackPanel>
+        <Border Grid.Row="1" BorderBrush="White" BorderThickness="0 0.5 0 0">
+            <DockPanel LastChildFill="True">
+                <StackPanel Margin="10 0 0 0" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <TextBlock>
+                        <Run Text="耗时:" />
+                        <Run Text="{Binding ModuleParam.ElapsedTime}" />
+                        <Run Text="ms" />
+                    </TextBlock>
+                    <TextBlock>
+                        <Run Text="状态:" />
+                        <Run Text="{Binding ModuleParam.Status,Converter={StaticResource StatusConverter}}" />
+                    </TextBlock>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button x:Name="btnExecute" Content="执行" HorizontalAlignment="Right" Margin="10 0"
+                            Command="{Binding ExecuteCommand}" />
+                    <Button x:Name="btnCancel" Content="取消" HorizontalAlignment="Right" Margin="10 0" />
+                    <Button x:Name="btnConfirm" Content="确认" HorizontalAlignment="Right" Margin="10 0"
+                            Command="{Binding ConfirmCommand}"
+                            Background="#FFFF2000" BorderBrush="#FFFF2000" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+    </Grid>
+</vb:ModuleViewBase>

@@ -1,0 +1,499 @@
+﻿<vb:ModuleViewBase x:Class="Plugin.Matching.Views.MatchingView"
+                   xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                   xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+                   xmlns:vb="clr-namespace:VM.Start.Core;assembly=VM.Start"      
+                   xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+                   xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls"
+                   xmlns:b="http://schemas.microsoft.com/xaml/behaviors"
+                   xmlns:helper="clr-namespace:VM.Start.Common.Helper;assembly=VM.Start"
+                   xmlns:enum="clr-namespace:VM.Start.Common.Enums;assembly=VM.Start"
+                   xmlns:cvt="clr-namespace:VM.Start.Assets.Converter;assembly=VM.Start"
+                   
+                   xmlns:WinFormHost="clr-namespace:System.Windows.Forms.Integration;assembly=WindowsFormsIntegration"
+                   xmlns:hw="clr-namespace:VM.Halcon;assembly=VM.Halcon"
+                   xmlns:vm="clr-namespace:Plugin.Matching.ViewModels"
+                   xmlns:vmc="clr-namespace:Plugin.Matching.Converters"
+                   xmlns:local="clr-namespace:Plugin.Matching.Views"
+                   Icon="/Plugin.Matching;component/Assets/Images/Tool/Matching.png"
+                   Height="680" Width="980"
+                   >
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary>
+                    <cvt:EnumConverter x:Key="EnumConverter"/>
+                    <cvt:EnumToVisibilityConverter x:Key="EnumToVisibilityConverter"/>
+                    <cvt:StatusConverter x:Key="StatusConverter"/>
+                    <cvt:InvertBool2VisibilityConverter x:Key="InvertBool2VisibilityConverter"/>
+                    <vmc:IndexConverter x:Key="IndexConverter"/>
+                </ResourceDictionary>
+                <ResourceDictionary Source="pack://application:,,,/VM.Start;component/Assets/Collection.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+    <Window.DataContext>
+        <vm:MatchingViewModel></vm:MatchingViewModel>
+    </Window.DataContext>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition/>
+            <RowDefinition Height="55"/>
+        </Grid.RowDefinitions>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="350"/>
+                <ColumnDefinition Width="4"/>
+                <ColumnDefinition/>
+            </Grid.ColumnDefinitions>
+            <TabControl Style="{StaticResource VerTabControl}">
+                <TabControl.Resources>
+                    <Style TargetType="TabItem" BasedOn="{StaticResource VerTabItem}"/>
+                </TabControl.Resources>
+                <TabItem Header="基本参数">
+                    <Grid x:Name="gd">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="70"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition />
+                        </Grid.RowDefinitions>
+                        <Border >
+                            <GroupBox Header="图像链接">
+                                <StackPanel Orientation="Horizontal" Margin="5 0">
+                                    <TextBlock Text="输入图像" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    <TextBox HorizontalAlignment="Center" VerticalAlignment="Center" BorderThickness="0 0 0 1" Width="200" Margin="5 0" IsReadOnly="True"
+                                     Style="{StaticResource LinkTextBox}"
+                                     Text="{Binding InputImageLinkText}"
+                                     mah:TextBoxHelper.LinkButtonCommand="{Binding LinkCommand,Mode=OneWay}"
+                                     mah:TextBoxHelper.LinkButtonCommandParameter="{x:Static vm:eLinkCommand.InputImageLink}"/>
+                                </StackPanel>
+                            </GroupBox>
+                        </Border>
+                        <Border Grid.Row="2">
+                            <GroupBox Header="搜索区域信息">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="50"/>
+                                        <RowDefinition/>
+                                    </Grid.RowDefinitions>
+                                    <Border BorderThickness="0 0 0 1" BorderBrush="Gray" Margin="10 0">
+                                        <StackPanel Orientation="Horizontal" Margin="5 10" VerticalAlignment="Center" HorizontalAlignment="Center">
+                                            <RadioButton Content="矩形1" Margin="5 0" 
+                                                 IsChecked="{Binding SearchRegionSource,Converter={StaticResource EnumConverter},ConverterParameter={x:Static enum:eSearchRegion.矩形1}}"/>
+                                            <RadioButton Content="矩形2" Margin="35 0" 
+                                                 IsChecked="{Binding SearchRegionSource,Converter={StaticResource EnumConverter},ConverterParameter={x:Static enum:eSearchRegion.矩形2}}"/>
+                                            <RadioButton Content="链接区域" Margin="5 0" 
+                                                 IsChecked="{Binding SearchRegionSource,Converter={StaticResource EnumConverter},ConverterParameter={x:Static enum:eSearchRegion.链接区域}}"/>
+                                        </StackPanel>
+                                    </Border>
+                                    <StackPanel Grid.Row="1" Visibility="{Binding SearchRegionSource,Converter={StaticResource EnumToVisibilityConverter},ConverterParameter={x:Static enum:eSearchRegion.矩形1}}">
+                                        <StackPanel Orientation="Horizontal" Margin="30 10">
+                                            <TextBlock Text="左上X:" VerticalAlignment="Center" HorizontalAlignment="Center" Width="60"/>
+                                            <TextBox 
+                                                mah:TextBoxHelper.LinkButtonCommand="{Binding LinkCommand,Mode=OneWay}"
+                                                mah:TextBoxHelper.Watermark="double"
+                                                mah:TextBoxHelper.LinkButtonCommandParameter="{x:Static vm:eLinkCommand.MathNum}"
+                                                Style="{StaticResource LinkTextBox}" 
+                                                Width="200" 
+                                                Text="{Binding Rectangle1SearchRegion.Col1}"/>
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal" Margin="30 10">
+                                            <TextBlock Text="左上Y:" VerticalAlignment="Center" HorizontalAlignment="Center" Width="60"/>
+                                            <TextBox 
+                                                mah:TextBoxHelper.LinkButtonCommand="{Binding LinkCommand,Mode=OneWay}"
+                                                mah:TextBoxHelper.Watermark="double"
+                                                mah:TextBoxHelper.LinkButtonCommandParameter="{x:Static vm:eLinkCommand.MathNum}"
+                                                Style="{StaticResource LinkTextBox}" Width="200" Text="{Binding Rectangle1SearchRegion.Row1}"/>
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal" Margin="30 10">
+                                            <TextBlock Text="右下X:" VerticalAlignment="Center" HorizontalAlignment="Center" Width="60"/>
+                                            <TextBox 
+                                                Style="{StaticResource LinkTextBox}" Width="200" Text="{Binding Rectangle1SearchRegion.Col2}"/>
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal" Margin="30 10">
+                                            <TextBlock Text="右下Y:" VerticalAlignment="Center" HorizontalAlignment="Center" Width="60"/>
+                                            <TextBox                                             
+                                                Style="{StaticResource LinkTextBox}" Width="200" Text="{Binding Rectangle1SearchRegion.Row2}"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                    <StackPanel Grid.Row="1" Visibility="{Binding SearchRegionSource,Converter={StaticResource EnumToVisibilityConverter},ConverterParameter={x:Static enum:eSearchRegion.矩形2}}">
+                                        <StackPanel Orientation="Horizontal" Margin="30 10">
+                                            <TextBlock Text="长度1:" VerticalAlignment="Center" HorizontalAlignment="Center" Width="60"/>
+                                            <TextBox Style="{StaticResource LinkTextBox}" Width="200" Text="{Binding SelectedText.Y_Pos}"/>
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal" Margin="30 10">
+                                            <TextBlock Text="长度2:" VerticalAlignment="Center" HorizontalAlignment="Center" Width="60"/>
+                                            <TextBox Style="{StaticResource LinkTextBox}" Width="200" Text="{Binding SelectedText.Y_Pos}"/>
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal" Margin="30 10">
+                                            <TextBlock Text="中心X:" VerticalAlignment="Center" HorizontalAlignment="Center" Width="60"/>
+                                            <TextBox Style="{StaticResource LinkTextBox}" Width="200" Text="{Binding SelectedText.Y_Pos}"/>
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal" Margin="30 10">
+                                            <TextBlock Text="中心Y:" VerticalAlignment="Center" HorizontalAlignment="Center" Width="60"/>
+                                            <TextBox Style="{StaticResource LinkTextBox}" Width="200" Text="{Binding SelectedText.Y_Pos}"/>
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal" Margin="30 10">
+                                            <TextBlock Text="角度(°):" VerticalAlignment="Center" HorizontalAlignment="Center" Width="60"/>
+                                            <TextBox Style="{StaticResource LinkTextBox}" Width="200" Text="{Binding SelectedText.Y_Pos}"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                    <StackPanel Grid.Row="1" Visibility="{Binding SearchRegionSource,Converter={StaticResource EnumToVisibilityConverter},ConverterParameter={x:Static enum:eSearchRegion.链接区域}}">
+                                        <StackPanel Orientation="Horizontal" Margin="30 30" HorizontalAlignment="Center">
+                                            <TextBox Style="{StaticResource LinkTextBox}"
+                                                         mah:TextBoxHelper.LinkButtonCommand="{Binding LinkCommand,Mode=OneWay}"
+                                                         mah:TextBoxHelper.Watermark="region"
+                                                         mah:TextBoxHelper.LinkButtonCommandParameter="{x:Static vm:eLinkCommand.InputRegion}"
+                                                     
+                                                     Width="250" Text="{Binding SearchRegionLink.Text}"/>
+                                        </StackPanel>
+                                    </StackPanel>
+
+                                </Grid>
+                            </GroupBox>
+                        </Border>
+
+                    </Grid>
+
+                </TabItem>
+                <TabItem Header="参数设置">
+                    <Grid x:Name="gd1">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="240"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <Border DockPanel.Dock="Top" Width="{Binding ElementName=gd1,Path=ActualWidth}" Height="auto">
+                            <GroupBox Header="模版设置" Width="{Binding ElementName=gd1,Path=ActualWidth}">
+                                <Grid>
+                                    <Grid Visibility="{Binding IsStudying,Converter={StaticResource InvertBool2VisibilityConverter}}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="240"/>
+                                            <ColumnDefinition/>
+                                        </Grid.ColumnDefinitions>
+                                        <WinFormHost:WindowsFormsHost Margin="5" x:Name="winFormHost1">
+                                        </WinFormHost:WindowsFormsHost>
+                                        <StackPanel Grid.Column="1" Margin="0 10">
+                                            <Button Content="学习" Command="{Binding OperateCommand}" CommandParameter="{x:Static vm:eOperateCommand.StartLearn}"/>
+                                            <Button Content="编辑" Margin="0 10" Command="{Binding OperateCommand}" CommandParameter="{x:Static vm:eOperateCommand.Edit}"/>
+                                            <Button Content="防干涉" Margin="0 10" ToolTip="编辑当前选中模板自己的干涉区域（每个模板单独保存，互不共用）" Command="{Binding OperateCommand}" CommandParameter="{x:Static vm:eOperateCommand.EditOutArea}"/>
+                                        </StackPanel>
+                                    </Grid>
+                                    <Grid Visibility="{Binding IsStudying,Converter={StaticResource BooleanToVisibilityConverter}}">
+                                        <StackPanel>
+                                            <StackPanel HorizontalAlignment="Center">
+                                                <Label Content="请点击学习后完成模板创建:"/>
+                                            </StackPanel>
+                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                                <Button Content="学习" Command="{Binding OperateCommand}" CommandParameter="{x:Static vm:eOperateCommand.EndLearn}" Margin="5"/>
+                                                <Button Content="取消" Command="{Binding OperateCommand}" CommandParameter="{x:Static vm:eOperateCommand.Cancel}" Margin="5"/>
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Grid>
+                                </Grid>
+                            </GroupBox>
+                        </Border>
+                        <Border  Grid.Row="1">
+                            <TabControl   Style="{StaticResource VerTabControl}">
+                                <TabItem Header="模版查找参数" Grid.Row="1" VerticalAlignment="Top" Foreground="White">
+                                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                    <StackPanel >
+                                        <GroupBox Header="模板列表（最多 4 个）" Margin="10 8 10 4">
+                                            <StackPanel>
+                                                <ListBox ItemsSource="{Binding TplItems}" SelectedValuePath="Id" SelectedValue="{Binding CurrentTplId, Mode=TwoWay}" MaxHeight="132" MinHeight="30" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Auto">
+                                                    <ListBox.ItemContainerStyle>
+                                                        <Style TargetType="ListBoxItem">
+                                                            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                                            <Setter Property="Padding" Value="2 1"/>
+                                                        </Style>
+                                                    </ListBox.ItemContainerStyle>
+                                                    <ListBox.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <Grid>
+                                                                <Grid.ColumnDefinitions>
+                                                                    <ColumnDefinition Width="Auto"/>
+                                                                    <ColumnDefinition Width="20"/>
+                                                                    <ColumnDefinition Width="*"/>
+                                                                    <ColumnDefinition Width="Auto"/>
+                                                                    <ColumnDefinition Width="Auto"/>
+                                                                    <ColumnDefinition Width="Auto"/>
+                                                                </Grid.ColumnDefinitions>
+                                                                <CheckBox Grid.Column="0" IsChecked="{Binding Enabled, Mode=OneWay}" Command="{Binding DataContext.OperateCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{x:Static vm:eOperateCommand.ToggleTemplateEnabled}" Margin="0 0 4 0" VerticalAlignment="Center"/>
+                                                                <TextBlock Grid.Column="1" Text="{Binding Id}" VerticalAlignment="Center"/>
+                                                                <TextBlock Grid.Column="2" Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="2 0 4 0"/>
+                                                                <TextBlock Grid.Column="3" Text="{Binding TypeText}" VerticalAlignment="Center" Margin="4 0 0 0"/>
+                                                                <TextBlock Grid.Column="4" Text="{Binding MinScore, StringFormat='0.00'}" VerticalAlignment="Center" Margin="6 0 0 0"/>
+                                                                <TextBlock Grid.Column="5" Text="{Binding Learned}" VerticalAlignment="Center" Margin="6 0 0 0"/>
+                                                            </Grid>
+                                                        </DataTemplate>
+                                                    </ListBox.ItemTemplate>
+                                                </ListBox>
+                                                <StackPanel Orientation="Horizontal" Margin="0 4 0 0">
+                                                    <Button Content="新增" Command="{Binding OperateCommand}" CommandParameter="{x:Static vm:eOperateCommand.AddTemplate}" Margin="0 0 6 0" Padding="10 2"/>
+                                                    <Button Content="复制" Command="{Binding OperateCommand}" CommandParameter="{x:Static vm:eOperateCommand.CopyTemplate}" Margin="0 0 6 0" Padding="10 2"/>
+                                                    <Button Content="删除" Command="{Binding OperateCommand}" CommandParameter="{x:Static vm:eOperateCommand.DeleteTemplate}" Padding="10 2"/>
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </GroupBox>
+                                        <TextBlock Text="当前编辑模板的参数（匹配个数为模块级共用）。每个模板的学习框、防干涉区域各自独立、互不共用；勾选启用后需在图像中学习对应模板。" TextWrapping="Wrap" Margin="12 0 10 4" Foreground="Gray"/>
+                                        <StackPanel Orientation="Horizontal" Margin="10 8">
+                                            <TextBlock Text="匹配分数(0-1):" VerticalAlignment="Center" HorizontalAlignment="Center" Width="90" />
+                                            <mah:NumericUpDown Width="200" BorderThickness="0 0 0 1" Value="{Binding CurMinScore}" Interval="0.1"/>
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal" Margin="10 8">
+                                            <TextBlock Text="匹配个数:" VerticalAlignment="Center" HorizontalAlignment="Center" Width="90" />
+                                            <TextBox Style="{StaticResource LinkTextBox}"
+                                              Text="{Binding MathNum.Text}"
+                                              IsReadOnly="{Binding MathNum.IsReadOnly}"
+                                              mah:TextBoxHelper.Value="{Binding MathNum.Value}"
+                                              mah:TextBoxHelper.LinkButtonCommand="{Binding LinkCommand,Mode=OneWay}"
+                                              mah:TextBoxHelper.Watermark="int"
+                                              mah:TextBoxHelper.LinkButtonCommandParameter="{x:Static vm:eLinkCommand.MathNum}"/>
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal" Margin="10 0">
+                                            <TextBlock Text="                 *匹配个数设置为“0”表示全部识别" VerticalAlignment="Center" HorizontalAlignment="Center" Width="250" />
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal" Margin="10 8">
+                                            <TextBlock Text="贪婪度:" VerticalAlignment="Center" HorizontalAlignment="Center" Width="90" />
+                                            <mah:NumericUpDown Width="200" BorderThickness="0 0 0 1" Value="{Binding CurGreedDeg}" Interval="0.1"/>
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal" Margin="10 8">
+                                            <TextBlock Text="最大重叠:" VerticalAlignment="Center" HorizontalAlignment="Center" Width="90"/>
+                                            <mah:NumericUpDown Width="200" BorderThickness="0 0 0 1" Value="{Binding CurMaxOverlap}" Interval="0.1"/>
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal" Margin="10 8">
+                                            <TextBlock Text="查找超时:" VerticalAlignment="Center" HorizontalAlignment="Center" Width="90"/>
+                                            <mah:NumericUpDown Width="200" BorderThickness="0 0 0 1" Value="{Binding TimeOut}"/>
+                                        </StackPanel>
+                                        <GroupBox Header="跨模板去重（多模板匹配到同一目标时只保留一个）" Margin="10 8 10 6">
+                                            <StackPanel>
+                                                <CheckBox Content="启用跨模板去重" IsChecked="{Binding EnableCrossTplDedup, Mode=TwoWay}" Margin="10,8,0,0"/>
+                                                <StackPanel Orientation="Horizontal" Margin="10 8">
+                                                    <TextBlock Text="去重半径系数:" VerticalAlignment="Center" HorizontalAlignment="Center" Width="90"/>
+                                                    <mah:NumericUpDown Width="200" BorderThickness="0 0 0 1" Minimum="0.1" Maximum="3" Interval="0.1" Value="{Binding CrossTplDedupCoeff, Mode=TwoWay}"/>
+                                                </StackPanel>
+                                                <TextBlock Text="不同模板匹配到的点，距离小于「系数 × 两模板中较小的模板半径」就判为同一目标，只保留匹配分数更高的那个；同一模板内部的近邻仍由上面的「最大重叠」控制。系数越小越不容易合并，默认 0.5。多模板共用一组搜索区域时才需要，单模板时这两项不起作用。"
+                                                           Margin="10,0,10,8" FontSize="11" Foreground="#FF8A8A8A" TextWrapping="Wrap"/>
+                                            </StackPanel>
+                                        </GroupBox>
+                                    </StackPanel>
+                                    </ScrollViewer>
+                                </TabItem>
+                                <TabItem Header="结果排序">
+                                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                    <StackPanel>
+                                        <CheckBox Content="按坐标范围指定前 3 个输出位" IsChecked="{Binding EnableRangeGroup, Mode=TwoWay}" Margin="10,8,0,0"/>
+                                        <TextBlock Text="勾选后：P1 范围内的点作为输出第 1 位，P2 作为第 2 位，P3 作为第 3 位（每组只取优先级最高的那一个）；其余点按上面的优先级顺序依次排在后面，不丢弃。某个范围内一个点都没有时，该位输出 0，后面的点不会往前顶。图像上每个位用固定颜色显示（P1 黄、P2 青、P3 品红，第 4 组起依次橙/绿/蓝），位名标在框外上方，命中的点外面套同色圆圈；空位整框变红并标「空→0」。数据结果页按 P1、P2、P3 的顺序逐行列出，空位那一行显示 0"
+                                                   Margin="30,2,10,0" FontSize="11" Foreground="#FF8A8A8A" TextWrapping="Wrap"/>
+                                        <ListBox x:Name="PriorityListBox" ItemsSource="{Binding SortModels}" Margin="10">
+                                            <ListBox.ItemTemplate>
+                                                <DataTemplate>
+                                                    <StackPanel Orientation="Vertical" Margin="0,0,0,10">
+                                                        <TextBlock Text="{Binding RelativeSource={RelativeSource AncestorType=ListBoxItem}, Converter={StaticResource IndexConverter}, StringFormat='优先级 {0}'}" FontWeight="Bold" Margin="0,0,0,5"/>
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <ComboBox ItemsSource="{Binding DataContext.SortProperties, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                      SelectedItem="{Binding Property, Mode=TwoWay}" Width="100" Margin="0,0,10,0" />
+                                                            <ComboBox ItemsSource="{Binding DataContext.SortModes, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                      SelectedItem="{Binding SortMode, Mode=TwoWay}" Width="100" Margin="0,0,10,0" />
+                                                            <mah:NumericUpDown x:Name="numericUpDown" Minimum="1" Value="{Binding Tolerance, Mode=TwoWay}" Width="100" />
+                                                        </StackPanel>
+                                                    </StackPanel>
+                                                </DataTemplate>
+                                            </ListBox.ItemTemplate>
+                                            <ListBox.ItemContainerStyle>
+                                                <Style TargetType="ListBoxItem">
+                                                    <Setter Property="ItemsControl.AlternationCount" Value="1"/>
+                                                </Style>
+                                            </ListBox.ItemContainerStyle>
+                                            <ListBox.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <StackPanel/>
+                                                </ItemsPanelTemplate>
+                                            </ListBox.ItemsPanel>
+                                        </ListBox>
+                                        <GroupBox Header="P1 / P2 / P3 坐标范围（对应输出第 1 / 2 / 3 位）" Margin="10,0,10,10">
+                                            <StackPanel>
+                                                <ItemsControl ItemsSource="{Binding OutputRanges}">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <StackPanel Margin="0,2,0,8">
+                                                                <StackPanel Orientation="Horizontal">
+                                                                    <TextBlock Text="{Binding Name}" FontWeight="Bold" Width="42" VerticalAlignment="Center"/>
+                                                                    <TextBlock Text="X范围" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                                                    <mah:NumericUpDown Value="{Binding XStart, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Width="95" Minimum="-999999" Maximum="999999" BorderThickness="0 0 0 1"/>
+                                                                    <TextBlock Text="~" Margin="8,0" VerticalAlignment="Center"/>
+                                                                    <mah:NumericUpDown Value="{Binding XEnd, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Width="95" Minimum="-999999" Maximum="999999" BorderThickness="0 0 0 1"/>
+                                                                </StackPanel>
+                                                                <StackPanel Orientation="Horizontal" Margin="42,6,0,0">
+                                                                    <TextBlock Text="Y范围" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                                                    <mah:NumericUpDown Value="{Binding YStart, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Width="95" Minimum="-999999" Maximum="999999" BorderThickness="0 0 0 1"/>
+                                                                    <TextBlock Text="~" Margin="8,0" VerticalAlignment="Center"/>
+                                                                    <mah:NumericUpDown Value="{Binding YEnd, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Width="95" Minimum="-999999" Maximum="999999" BorderThickness="0 0 0 1"/>
+                                                                </StackPanel>
+                                                            </StackPanel>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                                <TextBlock Text="坐标为图像坐标：X = 列（水平）、Y = 行（垂直）。某个方向起止相等或留 0 表示该方向不限制 —— 想让某一组只圈住一个点，X 和 Y 都要填上实际范围；三个框都留空则本页不起作用。范围框会画在左侧图像上，改数值即时刷新；执行一次后，框内没有结果的位用红色标出。"
+                                                           Margin="0,6,0,0" FontSize="11" Foreground="#FF8A8A8A" TextWrapping="Wrap"/>
+                                            </StackPanel>
+                                        </GroupBox>
+                                    </StackPanel>
+                                    </ScrollViewer>
+                                </TabItem>
+                            </TabControl>
+
+
+                        </Border>
+
+                    </Grid>
+                </TabItem>
+                <TabItem Header="数据结果">
+                    <Grid x:Name="gd2">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="200"/>
+                        </Grid.RowDefinitions>
+                        <Border DockPanel.Dock="Top" Width="{Binding ElementName=gd2,Path=ActualWidth}">
+                            <GroupBox Header="结果坐标" Width="{Binding ElementName=gd2,Path=ActualWidth}">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="AUTO"/>
+                                        <RowDefinition/>
+                                    </Grid.RowDefinitions>
+                                    <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="5 0">
+                                        <TextBlock Text="模版名称:" VerticalAlignment="Center"/>
+                                        <TextBox BorderThickness="0 0 0 1" Width="100" Margin="5 0"/>
+                                        <CheckBox Content="匹配点必须在搜索范围内"/>
+                                    </StackPanel>
+                                    <DataGrid Grid.Row="2" AutoGenerateColumns="False" x:Name="dg"
+                                                  EnableColumnVirtualization="True"
+                                                  EnableRowVirtualization="True"
+                                                  VirtualizingPanel.IsVirtualizing="True"
+                                                  ItemsSource="{Binding MathTemplateModels}" SelectedItem="{Binding SelectedMathTemplate}"
+                                                  FontSize="12" 
+                                                  RowHeaderWidth="20"
+                                                  SelectionUnit="FullRow"
+                                                  HeadersVisibility="Column"
+                                                  GridLinesVisibility="All"
+                                                  IsReadOnly="True" CanUserAddRows="False">
+                                        <DataGrid.RowStyle>
+                                            <Style TargetType="DataGridRow">
+                                                <Style.Triggers>
+                                                    <!-- P1/P2/P3 指定的输出位加粗，一眼与其余点区分 -->
+                                                    <DataTrigger Binding="{Binding HasSlot}" Value="True">
+                                                        <Setter Property="FontWeight" Value="Bold"/>
+                                                    </DataTrigger>
+                                                    <!-- 该范围内没有结果：整行浅红，数值为 0（与输出数组一致） -->
+                                                    <DataTrigger Binding="{Binding IsEmptySlot}" Value="True">
+                                                        <Setter Property="Background" Value="#33FF3B30"/>
+                                                        <Setter Property="ToolTip" Value="该指定范围内没有匹配到结果，这一位输出 0"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </DataGrid.RowStyle>
+                                        <DataGrid.Columns>
+                                            <DataGridTemplateColumn Header="索引" IsReadOnly="True" Width="auto">
+                                                <DataGridTemplateColumn.CellTemplate>
+                                                    <DataTemplate>
+                                                        <TextBlock Text="{Binding IndexText}" FontWeight="Bold"
+                                                                   HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                            <TextBlock.Style>
+                                                                <Style TargetType="TextBlock">
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding IsEmptySlot}" Value="True">
+                                                                            <Setter Property="Foreground" Value="#FFD32F2F"/>
+                                                                        </DataTrigger>
+                                                                        <DataTrigger Binding="{Binding HasSlot}" Value="True">
+                                                                            <Setter Property="Foreground" Value="#FF1565C0"/>
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </TextBlock.Style>
+                                                        </TextBlock>
+                                                    </DataTemplate>
+                                                </DataGridTemplateColumn.CellTemplate>
+                                            </DataGridTemplateColumn>
+                                            <DataGridTemplateColumn Header="模板" IsReadOnly="True" Width="auto">
+                                                <DataGridTemplateColumn.CellTemplate>
+                                                    <DataTemplate>
+                                                        <TextBlock Text="{Binding TplId}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                    </DataTemplate>
+                                                </DataGridTemplateColumn.CellTemplate>
+                                            </DataGridTemplateColumn>
+                                            <DataGridTemplateColumn Header="Score" IsReadOnly="True" Width="*">
+                                                <DataGridTemplateColumn.CellTemplate>
+                                                    <DataTemplate>
+                                                        <TextBlock Text="{Binding Score}" HorizontalAlignment="Left"/>
+                                                    </DataTemplate>
+                                                </DataGridTemplateColumn.CellTemplate>
+                                            </DataGridTemplateColumn>
+                                            <DataGridTemplateColumn Header="X" IsReadOnly="True" Width="*">
+                                                <DataGridTemplateColumn.CellTemplate>
+                                                    <DataTemplate>
+                                                        <TextBlock Text="{Binding X}" HorizontalAlignment="Left"/>
+                                                    </DataTemplate>
+                                                </DataGridTemplateColumn.CellTemplate>
+                                            </DataGridTemplateColumn>
+                                            <DataGridTemplateColumn Header="Y" IsReadOnly="True" Width="*">
+                                                <DataGridTemplateColumn.CellTemplate>
+                                                    <DataTemplate>
+                                                        <TextBlock Text="{Binding Y}" HorizontalAlignment="Left"/>
+                                                    </DataTemplate>
+                                                </DataGridTemplateColumn.CellTemplate>
+                                            </DataGridTemplateColumn>
+                                            <DataGridTemplateColumn Header="Deg" IsReadOnly="True" Width="*">
+                                                <DataGridTemplateColumn.CellTemplate>
+                                                    <DataTemplate>
+                                                        <TextBlock Text="{Binding Deg}" HorizontalAlignment="Left"/>
+                                                    </DataTemplate>
+                                                </DataGridTemplateColumn.CellTemplate>
+                                            </DataGridTemplateColumn>
+                                        </DataGrid.Columns>
+                                    </DataGrid>
+                                </Grid>
+                            </GroupBox>
+                        </Border>
+                        <Border Width="{Binding ElementName=gd2,Path=ActualWidth}" Grid.Row="2">
+                            <GroupBox Header="显示设置" Height="{Binding ElementName=gd2,Path=ActualHeight}" Grid.Row="1" VerticalAlignment="Top" 
+                                      Width="{Binding ElementName=gd2,Path=ActualWidth}">
+                                <StackPanel>
+                                    <CheckBox Content="显示搜索区域" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="10 10 0 0" IsChecked="{Binding ShowSearchRegion}"/>
+                                    <CheckBox Content="显示结果轮廓" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="10 10 0 0" IsChecked="{Binding ShowResultContour}"/>
+                                </StackPanel>
+                            </GroupBox>
+                        </Border>
+
+                    </Grid>
+
+                </TabItem>
+            </TabControl>
+            <GridSplitter Grid.Column="1"/>
+            <WinFormHost:WindowsFormsHost Margin="5" Grid.Column="2" x:Name="winFormHost">
+            </WinFormHost:WindowsFormsHost>
+
+        </Grid>
+        <Border Grid.Row="1" BorderBrush="White" BorderThickness="0 0.5 0 0">
+            <DockPanel LastChildFill="True">
+                <StackPanel Margin="10 0 0 0" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <TextBlock>
+                        <Run Text="耗时:"/>
+                        <Run Text="{Binding ModuleParam.ElapsedTime}"/>
+                        <Run Text="ms"/>
+                    </TextBlock>
+                    <TextBlock>
+                        <Run Text="状态:"/>
+                        <Run Text="{Binding ModuleParam.Status,Converter={StaticResource StatusConverter}}"/>
+                    </TextBlock>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button x:Name="btnExecute" Content="执行" HorizontalAlignment="Right" Margin="10 0" Command="{Binding ExecuteCommand}"/>
+                    <Button x:Name="btnCancel" Content="取消" HorizontalAlignment="Right" Margin="10 0" Click="btnCancel_Click"/>
+                    <Button x:Name="btnConfirm" Content="确认" HorizontalAlignment="Right" Margin="10 0" Command="{Binding ConfirmCommand}"
+                            Background="#FFFF2000" BorderBrush="#FFFF2000"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+    </Grid>
+</vb:ModuleViewBase>

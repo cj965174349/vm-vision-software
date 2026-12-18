@@ -1,0 +1,27 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:converter="clr-namespace:VM.Start.Assets.Converter"
+                    xmlns:rightControl="clr-namespace:VM.Start.Common.RightControl"
+                    xmlns:pccom="clr-namespace:PCComm"
+                    xmlns:viewModels="clr-namespace:VM.Start.ViewModels"
+                    xmlns:communicationSet="clr-namespace:VM.Start.Views.CommunicationSet">
+    <converter:Bool2VisibilityConverter x:Key="Bool2VisibilityConverter" />
+    <rightControl:RightControl x:Key="RightControl"></rightControl:RightControl>
+    <ObjectDataProvider x:Key="PortNamesProvider" MethodName="GetPortNames"
+                        ObjectType="{x:Type pccom:SerialPortSettings}" />
+    <ObjectDataProvider x:Key="BaudRatesProvider" MethodName="GetBaudRates"
+                        ObjectType="{x:Type pccom:SerialPortSettings}" />
+    <ObjectDataProvider x:Key="ParitiesProvider" MethodName="GetParities"
+                        ObjectType="{x:Type pccom:SerialPortSettings}" />
+    <ObjectDataProvider x:Key="DataBitsProvider" MethodName="GetDataBits"
+                        ObjectType="{x:Type pccom:SerialPortSettings}" />
+    <ObjectDataProvider x:Key="StopBitsProvider" MethodName="GetStopBits"
+                        ObjectType="{x:Type pccom:SerialPortSettings}" />
+    <DataTemplate DataType="{x:Type viewModels:RequestCommunicationViewModel}">
+        <communicationSet:RequestView/>
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type viewModels:ProtocolCommunicationViewModel}">
+        <communicationSet:ProtocolView/>
+    </DataTemplate>
+    
+</ResourceDictionary>

@@ -1,0 +1,467 @@
+﻿<vb:ModuleViewBase x:Class="Plugin.YoloCls.Views.YoloClsView"
+                   xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                   xmlns:vb="clr-namespace:VM.Start.Core;assembly=VM.Start"
+                   xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls"
+                   xmlns:cvt="clr-namespace:VM.Start.Assets.Converter;assembly=VM.Start"
+                   xmlns:windows="clr-namespace:System.Windows;assembly=PresentationFramework"
+                   xmlns:controls="clr-namespace:System.Windows.Controls;assembly=PresentationFramework"
+                   xmlns:viewModels="clr-namespace:Plugin.YoloCls.ViewModels"
+
+                   xmlns:models="clr-namespace:Plugin.YoloCls.Models"
+                   xmlns:global="clr-namespace:"
+                   Icon="/Plugin.CreateString;component/Assets/Images/Tool/CreateString.png"
+                   Height="720" Width="980"
+                   Loaded="ModuleViewBase_Loaded">
+    <Window.DataContext>
+        <viewModels:YoloClsViewModel></viewModels:YoloClsViewModel>
+    </Window.DataContext>
+    <windows:Window.Resources>
+        <windows:ResourceDictionary>
+            <windows:ResourceDictionary.MergedDictionaries>
+                <windows:ResourceDictionary>
+                    <cvt:StatusConverter x:Key="StatusConverter" />
+                    <viewModels:BitmapToImageSourceConverter x:Key="BitmapToImageSourceConverter" />
+
+                    <models:SortPropNameConverter x:Key="SortPropNameConverter" />
+
+                    <models:SortDirectionNameConverter x:Key="SortDirectionNameConverter" />
+
+                    <!-- 自绘页签按钮：不再用 TabControl。
+                         这套软件加载了 HandyControl 深色皮肤，它的 TabControl 模板只适配
+                         左侧竖排页签；把 TabStripPlacement 设成 Top 之后页签会被模板整块
+                         裁掉——现场表现就是"完全看不见页签"（连边框都没有）。
+                         这里改成两个自绘 ToggleButton + 两块内容互换可见性，
+                         不经过任何主题模板，什么皮肤都一定画得出来。 -->
+                    <Style x:Key="ModuleTabButton" TargetType="ToggleButton">
+                        <Setter Property="Foreground" Value="White" />
+                        <Setter Property="FontSize" Value="13" />
+                        <Setter Property="FontWeight" Value="Bold" />
+                        <Setter Property="Height" Value="32" />
+                        <Setter Property="Cursor" Value="Hand" />
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ToggleButton">
+                                    <Border x:Name="Bd" Background="#FF1F3550" CornerRadius="3,3,0,0"
+                                            BorderThickness="0,0,0,2" BorderBrush="#FF3A5A7C">
+                                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                          TextElement.Foreground="White" />
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="Bd" Property="Background" Value="#FF2A4A6B" />
+                                        </Trigger>
+                                        <Trigger Property="IsChecked" Value="True">
+                                            <Setter TargetName="Bd" Property="Background" Value="#FF2E5C8A" />
+                                            <Setter TargetName="Bd" Property="BorderBrush" Value="#FF4FA3E3" />
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+
+                </windows:ResourceDictionary>
+            </windows:ResourceDictionary.MergedDictionaries>
+        </windows:ResourceDictionary>
+    </windows:Window.Resources>
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="400" />
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"></RowDefinition>
+            <RowDefinition Height="55"></RowDefinition>
+        </Grid.RowDefinitions>
+
+        <!-- 显示图片区域 -->
+        <!-- 原来的写法是 UniformGrid 里塞 WindowsFormsHost + Image：
+             两个控件各占一半高度，上面 Halcon 窗口只显示原图（没有框），
+             下面 WPF Image 显示带框结果但**不能缩放**，现场没法放大确认。
+             现在改成：Halcon 宿主保留但隐藏（代码里会往里塞 mWindowH，删掉会 NRE），
+             整块区域交给一个支持滚轮缩放 / 拖动平移的结果图查看器。 -->
+        <Grid Grid.Row="0" Grid.Column="0" Background="#FF1E1E1E" ClipToBounds="True">
+            <WindowsFormsHost x:Name="winFormHost" Visibility="Collapsed" />
+
+            <ScrollViewer x:Name="imgScroll"
+                          HorizontalScrollBarVisibility="Auto"
+                          VerticalScrollBarVisibility="Auto"
+                          CanContentScroll="False"
+                          Background="Transparent">
+                <Image x:Name="resultImage"
+                       Source="{Binding Image, Converter={StaticResource BitmapToImageSourceConverter}, NotifyOnTargetUpdated=True}"
+                       TargetUpdated="ResultImage_TargetUpdated"
+                       Stretch="None"
+                       RenderOptions.BitmapScalingMode="HighQuality"
+                       MouseWheel="ResultImage_MouseWheel"
+                       MouseLeftButtonDown="ResultImage_MouseLeftButtonDown"
+                       MouseLeftButtonUp="ResultImage_MouseLeftButtonUp"
+                       MouseMove="ResultImage_MouseMove">
+                    <Image.LayoutTransform>
+                        <ScaleTransform x:Name="imgScale" ScaleX="1" ScaleY="1" />
+                    </Image.LayoutTransform>
+                </Image>
+            </ScrollViewer>
+
+            <!-- 无图时的提示 -->
+            <TextBlock x:Name="txtEmpty" Foreground="#FF888888" FontSize="13"
+                       HorizontalAlignment="Center" VerticalAlignment="Center"
+                       Text="链接输入图像后点「检测」">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Image}" Value="{x:Null}">
+                                <Setter Property="Visibility" Value="Visible" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+
+            <!-- 缩放工具条 -->
+            <Border VerticalAlignment="Top" HorizontalAlignment="Right" Margin="8"
+                    Background="#C0000000" CornerRadius="3" Padding="4">
+                <StackPanel Orientation="Horizontal">
+                    <Button Content="－" Width="26" Click="ZoomOut_Click" ToolTip="缩小（也可用鼠标滚轮）" />
+                    <TextBlock x:Name="txtZoom" Text="100%" Foreground="White" VerticalAlignment="Center"
+                               Width="54" TextAlignment="Center" />
+                    <Button Content="＋" Width="26" Click="ZoomIn_Click" ToolTip="放大（也可用鼠标滚轮）" />
+                    <Button Content="适应" Margin="8,0,0,0" Padding="6,0" Click="ZoomFit_Click" ToolTip="缩放到适应窗口" />
+                    <Button Content="1:1" Margin="4,0,0,0" Padding="6,0" Click="ZoomOne_Click" ToolTip="原始像素大小" />
+                </StackPanel>
+            </Border>
+
+            <TextBlock VerticalAlignment="Bottom" HorizontalAlignment="Left" Margin="8"
+                       Foreground="#FF777777" FontSize="11" IsHitTestVisible="False"
+                       Text="滚轮缩放 · 按住左键拖动平移" />
+        </Grid>
+
+
+        <!-- 设置面板 -->
+        <!-- 参数变多后一列纵向堆成一长条，现场反馈"有点拥挤"。按功能拆成两个页签：
+             【参数设置】只放影响"检出什么"的参数；【结果排序】只放"检出后按什么顺序输出"。
+             排序改动不影响检出结果，两者分开后各自都好找，也不用把窗口拉得很长。 -->
+        <!-- 页签挪到顶部：竖排在左侧要吃掉约 60px，330 宽的内容区被压到 270，
+             属性下拉只剩一条缝（现场看到的就是"选不到 X/Y"）。横排后 400 宽全给内容。 -->
+        <Grid Grid.Row="0" Grid.Column="1" Margin="6,6,6,0" TextElement.Foreground="White">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- 两个页签按钮平分一行，选中项高亮由自绘模板的 Trigger 完成 -->
+            <Grid Grid.Row="0" Margin="0,0,0,4">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <ToggleButton x:Name="TabParamsButton" Content="参数设置" IsChecked="True"
+                              Style="{StaticResource ModuleTabButton}" Margin="0,0,3,0"
+                              Click="TabButton_Click" />
+                <ToggleButton x:Name="TabSortButton" Grid.Column="1" Content="结果排序"
+                              Style="{StaticResource ModuleTabButton}" Margin="3,0,0,0"
+                              Click="TabButton_Click" />
+            </Grid>
+
+            <Grid Grid.Row="1">
+                <ScrollViewer x:Name="PanelParams" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Orientation="Vertical" Margin="8">
+                        <Button Content="加载模型" Command="{Binding LoadModelCommand}" HorizontalAlignment="Stretch" />
+                        <GroupBox Header="模型信息（中文路径会自动转存，无需手动搬）">
+                            <StackPanel Margin="10" Orientation="Vertical">
+                                <TextBlock Text="模型路径: " FontWeight="Bold" />
+                                <TextBlock Text="{Binding ModelPath}" Margin="0,5" TextWrapping="Wrap" />
+
+                                <TextBlock Text="TASK: " FontWeight="Bold" />
+                                <TextBlock Text="{Binding Task}" Margin="0,5" />
+
+                                <TextBlock Text="BATCH: " FontWeight="Bold" />
+                                <TextBlock Text="{Binding Batch}" Margin="0,5" />
+
+                                <TextBlock Text="IMGSZ: " FontWeight="Bold" />
+                                <TextBlock Text="{Binding ImageSize}" Margin="0,5" />
+
+                                <TextBlock Text="运行尺寸: " FontWeight="Bold" Margin="0,2,0,0" />
+                                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                    <mah:NumericUpDown Value="{Binding ModelRunSize, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                       Width="96" Height="24" FontSize="12"
+                                                       Minimum="0" Maximum="4096" Interval="32"
+                                                       ToolTip="0 = 跟随模型元数据 imgsz。&#x0a;模型是动态输入（导出时带 --dynamic）时，元数据里的 imgsz 只是导出命令的默认值 640，与训练尺寸无关——训练用 1280 就在这里填 1280，改完点【执行】会自动重新加载。&#x0a;1280 的推理耗时约为 640 的 3~4 倍（CPU）。" />
+                                    <TextBlock Text="{Binding ModelRunSizeText}" FontSize="11" Foreground="Gray"
+                                               VerticalAlignment="Center" Margin="8,0,0,0" />
+                                </StackPanel>
+                                <TextBlock Text="{Binding ModelMetaInfo}" FontSize="11" Foreground="Gray"
+                                           TextWrapping="Wrap" Margin="0,4,0,0" />
+
+                                <CheckBox Content="快速预处理（推荐）" IsChecked="{Binding UseFastPreprocess, Mode=TwoWay}"
+                                          Margin="0,8,0,0" FontSize="12"
+                                          ToolTip="勾选：灰度图用定点面积平均缩放，5472×3648 → 1280 的预处理从约 240ms 降到约 20ms。&#x0a;取消：退回 GDI+ 高质量双线性插值（老版本的像素取值），预处理会慢 200ms 以上。&#x0a;两者 letterbox 几何完全相同，只有重采样方式不同——需要和旧版本做 A/B 对照时取消勾选即可。" />
+
+                                <TextBlock Text="Names: " FontWeight="Bold" Margin="0,6,0,0" />
+                                <ListBox Height="70" ItemsSource="{Binding Names}" Margin="0,5" />
+
+                                <TextBlock Text="本机环境:" FontWeight="Bold" Margin="0,6,0,0" />
+                                <TextBlock Text="{Binding HostInfo}" TextWrapping="Wrap" FontSize="11"
+                                           Foreground="Gray" Margin="0,3,0,0"
+                                           ToolTip="换主机后加载模型闪退，先看这里的 AVX2 是否为 True。&#x0a;OpenVINO 2025 的 CPU 插件强制要求 AVX2，不支持会直接闪退。" />
+                            </StackPanel>
+                        </GroupBox>
+
+                        <!-- 滑杆必须带数值：原来只有一根滑杆，拖到什么值完全看不出来 -->
+                        <Grid Margin="0,6,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="54" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="置信度:" VerticalAlignment="Center" />
+                            <Slider Grid.Column="1" Minimum="0.01" Maximum="0.99" Margin="8,0"
+                                    Value="{Binding Confidence}" VerticalAlignment="Center"
+                                    ToolTip="低于该分数的检测框会被丢弃" />
+                            <TextBox Grid.Column="2" VerticalAlignment="Center" TextAlignment="Center"
+                                     Text="{Binding Confidence, StringFormat={}{0:F2}, UpdateSourceTrigger=LostFocus}" />
+                        </Grid>
+
+                        <Grid Margin="0,4,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="54" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="IOU阈值:" VerticalAlignment="Center" />
+                            <Slider Grid.Column="1" Minimum="0.01" Maximum="0.99" Margin="8,0"
+                                    Value="{Binding IoUThreshold}" VerticalAlignment="Center"
+                                    ToolTip="NMS 的 IoU 阈值，越小去重越狠" />
+                            <TextBox Grid.Column="2" VerticalAlignment="Center" TextAlignment="Center"
+                                     Text="{Binding IoUThreshold, StringFormat={}{0:F2}, UpdateSourceTrigger=LostFocus}" />
+                        </Grid>
+
+                        <GroupBox Header="检测输出" Margin="0,8,0,0">
+                            <StackPanel Margin="10" Orientation="Vertical">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="最多输出框数:" VerticalAlignment="Center" />
+                                    <TextBox Text="{Binding MaxBoxes}" Width="60" Margin="8,0,0,0" />
+                                </StackPanel>
+                                <TextBlock Margin="0,4,0,0" FontSize="11" Foreground="Gray" TextWrapping="Wrap"
+                                           Text="按置信度降序截断到这里填的数量；截断后才排序，所以调小的只会丢最低分的框。排序规则在【结果排序】页。" />
+
+                                <CheckBox Content="在结果图上画检测框" IsChecked="{Binding ShowBox}" Margin="0,8,0,0" />
+                                <CheckBox Content="显示类别与置信度" IsChecked="{Binding ShowLabel}" Margin="0,6,0,0" />
+                                <CheckBox Content="多标签分色（不同类别不同颜色）" IsChecked="{Binding MultiLabelColor}" Margin="0,6,0,0"
+                                          ToolTip="开启后检测框与文字按类别自动分配不同颜色；可在下方为指定类别改色。" />
+
+                                <!-- 单色模式：统一颜色（未启用多标签分色时生效） -->
+                                <StackPanel Orientation="Horizontal" Margin="8,6,0,0">
+                                    <TextBlock Text="统一色:" VerticalAlignment="Center" />
+                                    <TextBox Text="{Binding DrawColor}" Width="110" Margin="8,0,0,0"
+                                             ToolTip="未启用多标签分色时生效。Halcon 颜色名：green / red / cyan / yellow / magenta / white" />
+                                </StackPanel>
+
+                                <!-- 多标签分色模式：逐类别选色（加载模型后列出类别） -->
+                                <Expander Header="各类别颜色配置" Margin="0,8,0,0" IsEnabled="{Binding MultiLabelColor}">
+                                    <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="180" Margin="0,4,0,0">
+                                        <ItemsControl ItemsSource="{Binding LabelColorRows}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Grid Margin="0,2">
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*" />
+                                                            <ColumnDefinition Width="96" />
+                                                        </Grid.ColumnDefinitions>
+                                                        <TextBlock Grid.Column="0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                                                   ToolTip="{Binding LabelName}">
+                                                            <TextBlock.Text>
+                                                                <MultiBinding StringFormat="{}{0}: {1}">
+                                                                    <Binding Path="LabelId" />
+                                                                    <Binding Path="LabelName" />
+                                                                </MultiBinding>
+                                                            </TextBlock.Text>
+                                                        </TextBlock>
+                                                        <ComboBox Grid.Column="1" Height="22" FontSize="11"
+                                                                  ItemsSource="{Binding DataContext.AvailableColors, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                                  SelectedItem="{Binding ColorName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </ScrollViewer>
+                                </Expander>
+                            </StackPanel>
+                        </GroupBox>
+
+                        <TextBlock Margin="0,8,0,0" TextWrapping="Wrap" FontSize="11" Foreground="Gray"
+                                   Text="输出变量：数量、输出位数量、LabelName / LabelId / Confidence / X / Y / Width / Height / CX / CY / Angle / P1X..P4Y（均为数组，用 变量[i] 取第 i 个），另有兼容用的 X1..XN。X/Y 为外接框中心；Angle 为度（detect 恒 0，OBB 才有效）；P1~P4 是四个角点，OBB 模型下可用于纠偏。数组顺序由【结果排序】页的优先级列表决定：配了 Y 升序 + X 升序时，X[0] 就是左上角那一颗，取料顺序可复现。勾选「按坐标范围指定前 3 个输出位」后，数组前 N 位固定对应 P1..PN（该范围里没有框就输出 0），其余框接在后面；遍历时用「输出位数量」而不是「数量」，长度才对得上。" />
+
+                        <StackPanel Orientation="Horizontal" Margin="5 6 5 0">
+                            <TextBlock Text="输入图像" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            <TextBox HorizontalAlignment="Center" VerticalAlignment="Center" BorderThickness="0 0 0 1" MinWidth="150"
+                                     Margin="5 0"
+                                     Style="{StaticResource LinkTextBox}"
+                                     Text="{Binding InputImageLinkText}"
+                                     mah:TextBoxHelper.LinkButtonCommand="{Binding LinkCommand,Mode=OneWay}"
+                                     mah:TextBoxHelper.LinkButtonCommandParameter="{x:Static viewModels:eLinkCommand.InputImageLink}" />
+                        </StackPanel>
+                        <Button Content="检测" Height="24" HorizontalAlignment="Stretch" Margin="0,6,0,0"
+                                Command="{Binding DetectCommand}" />
+                        <TextBlock Margin="0,6,0,0" FontSize="11" Foreground="Gray">
+                            <Run Text="预处理 " />
+                            <Run Text="{Binding PreprocessingTime}" />
+                            <Run Text="ms · 推理 " />
+                            <Run Text="{Binding InferenceTime}" />
+                            <Run Text="ms · 后处理 " />
+                            <Run Text="{Binding PostProcessingTime}" />
+                            <Run Text="ms · 绘图 " />
+                            <Run Text="{Binding DrawingTime}" />
+                            <Run Text="ms" />
+                        </TextBlock>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <ScrollViewer x:Name="PanelSort" Visibility="Collapsed"
+                              VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Orientation="Vertical" Margin="8">
+
+                        <GroupBox Header="输出优先级（从上到下逐级比较）">
+                            <StackPanel Margin="8">
+                                <ItemsControl ItemsSource="{Binding SortModels}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border BorderBrush="#FFDDDDDD" BorderThickness="0,0,0,1"
+                                                    Padding="0,4,0,8" Margin="0,0,0,6">
+                                                <StackPanel>
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*" />
+                                                            <ColumnDefinition Width="Auto" />
+                                                        </Grid.ColumnDefinitions>
+                                                        <TextBlock Text="{Binding IndexText}" FontWeight="Bold"
+                                                                   VerticalAlignment="Center" />
+                                                        <Button Grid.Column="1" Content="删除" Padding="8,0" Height="20"
+                                                                FontSize="11"
+                                                                ToolTip="删掉这一级（至少保留一级）"
+                                                                Command="{Binding DataContext.RemoveSortItemCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                CommandParameter="{Binding}" />
+                                                    </Grid>
+
+                                                    <Grid Margin="0,4,0,0">
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*" />
+                                                            <ColumnDefinition Width="80" />
+                                                            <ColumnDefinition Width="86" />
+                                                        </Grid.ColumnDefinitions>
+
+                                                        <ComboBox ItemsSource="{Binding DataContext.SortProperties, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                  SelectedItem="{Binding Property, Mode=TwoWay}"
+                                                                  Height="24" FontSize="12" MinWidth="96" Margin="0,0,6,0"
+                                                                  ToolTip="按哪个量比较。中心X/中心Y 是检测框中心；左边界/上边界是外接框左上角。">
+                                                            <ComboBox.ItemTemplate>
+                                                                <DataTemplate>
+                                                                    <TextBlock Text="{Binding Converter={StaticResource SortPropNameConverter}}" />
+                                                                </DataTemplate>
+                                                            </ComboBox.ItemTemplate>
+                                                        </ComboBox>
+
+                                                        <ComboBox Grid.Column="1"
+                                                                  ItemsSource="{Binding DataContext.SortDirections, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                  SelectedItem="{Binding SortMode, Mode=TwoWay}"
+                                                                  Height="24" FontSize="12" Margin="0,0,6,0"
+                                                                  ToolTip="升序 = 从上往下 / 从左往右；降序 = 反向。">
+                                                            <ComboBox.ItemTemplate>
+                                                                <DataTemplate>
+                                                                    <TextBlock Text="{Binding Converter={StaticResource SortDirectionNameConverter}}" />
+                                                                </DataTemplate>
+                                                            </ComboBox.ItemTemplate>
+                                                        </ComboBox>
+
+                                                        <mah:NumericUpDown Grid.Column="2" Height="24" FontSize="12" Minimum="0" Maximum="999999"
+                                                                          Value="{Binding Tolerance, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                                          ToolTip="本级容差(px)：两框在这方向上的差不超过它就算同一档，交给下一级细分。&#x0a;0 = 1px（精确比较），与模板匹配模块的容差口径完全一致。&#x0a;按行/列分组时填接近框高/框宽的值，例如框高 320 就填 100~200。" />
+                                                    </Grid>
+                                                </StackPanel>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+
+                                <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
+                                    <Button Content="＋ 添加一级" Padding="8,2" FontSize="11"
+                                            Command="{Binding AddSortItemCommand}" />
+                                    <TextBlock Text="容差 0 = 精确比较（1px）" FontSize="11" Foreground="Gray"
+                                               VerticalAlignment="Center" Margin="8,0,0,0" />
+                                </StackPanel>
+
+                                <TextBlock Margin="0,6,0,0" FontSize="11" Foreground="Gray" TextWrapping="Wrap"
+                                           Text="规则与模板匹配模块一致：先按优先级 1 把差在容差内的框归成一档，档内再按优先级 2 细分，依此类推。例如「优先级1 中心Y 升序」+「优先级2 中心X 升序」= 从上到下一行行取、行内从左到右，即原来的「行优先(左→右)」。老配方打开时会自动迁移成等价的两级，不用重新配。" />
+                            </StackPanel>
+                        </GroupBox>
+
+                        <CheckBox Content="蛇形（相邻两行的行内方向相反）" IsChecked="{Binding SortSerpentine, Mode=TwoWay}"
+                                  Margin="0,10,0,0"
+                                  ToolTip="只对优先级 1 分出来的行生效：第 2、4、6…行方向翻转，机械手走弓字形少跑空行程。" />
+                        <TextBlock Margin="16,2,0,0" FontSize="11" Foreground="Gray" TextWrapping="Wrap"
+                                   Text="对应原「行优先(蛇形)」。配「优先级1 中心Y 升序」+「优先级2 中心X 升序」时，奇数行会从右往左取。" />
+
+                        <CheckBox Content="按坐标范围指定前 3 个输出位" IsChecked="{Binding EnableRangeGroup, Mode=TwoWay}"
+                                  Margin="0,14,0,0" />
+                        <TextBlock Margin="16,2,0,0" FontSize="11" Foreground="Gray" TextWrapping="Wrap"
+                                   Text="勾选后：P1 范围内的框作为输出第 1 位，P2 作为第 2 位，P3 作为第 3 位（每组只取上面优先级列表里最靠前的那一个）；其余框按原顺序依次接在后面，不丢弃。某个范围内一个框都没有时，该位输出 0，后面的框不会往前顶。结果图上每个位用固定颜色画框（P1 黄、P2 青、P3 品红），位名标在框外上方，命中的框外套同色圆圈；空位整框变红并标「空→0」。改完数值即时刷新预览。" />
+
+                        <ItemsControl ItemsSource="{Binding OutputRanges}" Margin="16,6,0,0">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Margin="0,2,0,6">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="{Binding Name}" FontWeight="Bold" Width="26" VerticalAlignment="Center" />
+                                            <TextBlock Text="X" Width="14" VerticalAlignment="Center" />
+                                            <mah:NumericUpDown Value="{Binding XStart, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Width="82" Minimum="-999999" Maximum="999999" BorderThickness="0 0 0 1" />
+                                            <TextBlock Text="~" Margin="4,0" VerticalAlignment="Center" />
+                                            <mah:NumericUpDown Value="{Binding XEnd, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Width="82" Minimum="-999999" Maximum="999999" BorderThickness="0 0 0 1" />
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal" Margin="26,4,0,0">
+                                            <TextBlock Text="Y" Width="14" VerticalAlignment="Center" />
+                                            <mah:NumericUpDown Value="{Binding YStart, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Width="82" Minimum="-999999" Maximum="999999" BorderThickness="0 0 0 1" />
+                                            <TextBlock Text="~" Margin="4,0" VerticalAlignment="Center" />
+                                            <mah:NumericUpDown Value="{Binding YEnd, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Width="82" Minimum="-999999" Maximum="999999" BorderThickness="0 0 0 1" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Margin="16,0,0,0" FontSize="11" Foreground="Gray" TextWrapping="Wrap"
+                                   Text="坐标为图像坐标：X = 列（水平）、Y = 行（垂直），按检测框中心判定。某个方向起止相等或留 0 表示该方向不限制 —— 想让某一组只圈住一个框，X 和 Y 都要填上实际范围；三个框都留空则本项不起作用。" />
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </Grid>
+
+        <!-- 检测结果信息 -->
+
+        <Border Grid.Row="1" Grid.ColumnSpan="2" Grid.Column="0" BorderBrush="White" BorderThickness="0 0.5 0 0">
+            <DockPanel LastChildFill="True">
+                <StackPanel Margin="10 0 0 0" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <TextBlock>
+                        <Run Text="耗时:" />
+                        <Run Text="{Binding ModuleParam.ElapsedTime}" />
+                        <Run Text="ms" />
+                    </TextBlock>
+                    <TextBlock>
+                        <Run Text="状态:" />
+                        <Run Text="{Binding ModuleParam.Status,Converter={StaticResource StatusConverter}}" />
+                    </TextBlock>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button x:Name="BtnExecute" Content="执行" HorizontalAlignment="Right" Margin="10 0"
+                            Command="{Binding ExecuteCommand}" />
+                    <Button x:Name="BtnCancel" Content="取消" HorizontalAlignment="Right" Margin="10 0"
+                            Click="btnCancel_Click" />
+                    <Button x:Name="BtnConfirm" Content="确认" HorizontalAlignment="Right" Margin="10 0"
+                            Command="{Binding ConfirmCommand}"
+                            Background="#FFFF2000" BorderBrush="#FFFF2000" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+    </Grid>
+</vb:ModuleViewBase>

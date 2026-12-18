@@ -1,0 +1,2978 @@
+﻿================================================================================
+                     视觉软件  优化问题清单
+================================================================================
+日期        : 2026-11-12 ~ 2026-12-15
+工程        : G:\WorkBuddy111\视觉软件\视觉软件相机掉线问题\NEW
+运行目录    : NEW\00Exe
+交付包      : C:\Users\CJ\Desktop\00Exe20261215.rar（全量包，含 00Exe 目录与本清单 TXT）
+              解压后为 00Exe 目录 + 本清单 TXT，两者同级放在包根目录
+              本清单为 12-15 全量包清单：第 01 ~ 45 项正文一字未改（第 01 ~ 37 项
+              沿用 12-07 第三版，第 38、39 项为 12-09 追加，第 40 项为 12-10 追加，
+              第 41 ~ 45 项为 12-11 追加），本次追加第 46 ~ 52 项（模板匹配多模板
+              识别、防干涉隔离与跨模板去重、保存串图与 #4056、配方打不开修复、
+              海康相机内存池、临时 HObject 显式释放、ROI 手柄大小可调）。
+问题数量    : 52 项 —— 图像显示类 12 项 / 软件功能类 40 项
+
+目录        :
+  第一部分  图像显示类（01 ~ 10、40、52）
+    01 | 文字标记不随图像放大（图像区拖窄时又过大）
+    02 | 点开过【采集图像】后主界面【视觉图像】不再刷新
+    03 | 重新拍照后左下角【显示图像信息】被隐藏
+    04 | 【斑点分析】图像显示与 ROI（黑屏 / ROI轮廓 / 手柄放大）
+    05 | 连续采集时【显示十字】不能持续存在
+    06 | 主界面/算法窗口图像显示（循环运行时拖拽异常/采图视图异常）
+    07 | 【插件对位】反复拍照后主界面文字标记重影
+    08 | 【YOLO检测】旋转框在主界面画成水平框、角点输出缺失
+    09 | 【YOLO检测】检测结果图文字去掉黑色背景
+    10 | 【YOLO检测】多标签分色：框与文字按类别不同颜色
+    40 | 【图像显示】缩放软件窗口时主界面图像被拉伸变形（补录）
+    52 | 【图像显示】ROI 拖动小手柄大小可调（系统参数）
+
+  第二部分  软件功能类（11 ~ 39、41 ~ 51）
+    11 | 【YOLO检测】每个被测物单独输出 Angle（角度）
+    12 | 【YOLO检测】低配置主机（无 AVX2）适配
+    13 | 【相机设置】切换相机后「停止采集」按钮不复位
+    14 | 【采集图像】支持读取 JPEG 图像
+    15 | 【存储图像】支持保存 JPG 文件
+    16 | 【方案列表】保存列宽
+    17 | 【通讯设置】通讯掉线后开关状态不刷新
+    18 | 【主机配方】输入非法字符后保存，重开报 FormatException
+    19 | 流程栏点击/拖拽空白处或滚动条，会打开/移动之前选中的模块
+    20 | 涂抹模式内无法输入数字
+    21 | 【边缘扫描】增加绘制引脚排序功能
+    22 | 【变量定义】/【变量设置】/【表达式计算】窗口可缩放
+    23 | 主界面只打开画布1时触发其他画布流程，切回后未响应
+    24 | 主界面拖分割条时卡死；放大窗口后图像区域黑屏
+    25 | 断电重启后已读到 VM 配方但不显示流程
+    26 | 设备断电重新上电后，自启动一直显示启动界面
+    27 | 【插件对位】引脚太多时选择[重排引脚和孔位配对]卡死
+    28 | 【模板匹配】[防干涉]内部模板图被后续拍照污染
+    29 | 【模板匹配】按坐标范围指定前 3 个输出位（点位顺序可配）
+    30 | 【PLC读取】/【PLC写入】增加寄存器区域选择（0x / 1x / 3x / 4x）
+    31 | 【YOLO检测】结果排序改为优先级列表（含结果图刷新、容差口径）
+    32 | 【存储图像】传入区域/轮廓时报 HALCON #9003
+    33 | 【检测值变更】读回老方案后点【执行】弹「程序异常」
+    34 | 【PLC读取】/【PLC写入】位变量永远是 FALSE
+    35 | bool 变量解析放宽（主程序）
+    36 | 【YOLO检测】动态 ONNX 模型运行尺寸可控（不再固定 640）
+    37 | 【YOLO检测】处理耗时优化（预处理 / 旋转框 NMS / 绘图链路）
+    38 | 【模板匹配】清除涂抹后重新学习，模板轮廓与实物不重叠
+    39 | 【模板匹配】多目标匹配的缩放上限被写成下限
+    41 | 【主机配方】/【上料配方】切换配方后不写 PLC、不弹切换提示
+    42 | 【主机配方】节点耗时冻结 / 串味：显示 35342523ms 这类脏值
+    43 | 【相机设置】从「设备状态」首次进入，相机列表空白（相机不显示）
+    44 | 【总线通讯】切换配方后单台 ModbusTCP 永久断开，不会自动重连
+    45 | 【相机设置】单次采集弹「程序异常」：未观察的后台 Task 异常
+    46 | 【模板匹配】支持多模板识别（最多 4 个模板，各自学习框/参数/防干涉）
+    47 | 【模板匹配】防干涉只在对应模板生效 + 跨模板去重生效
+    48 | 【模板匹配】不点学习显示学习框 / 切模板重开串图 / 保存弹 #4056
+    49 | 【模板匹配】保存后配方打不开（HXLDCont 写进配方流）
+    50 | 【海康相机】帧回调 HImage 对象池，长时间运行内存不增长
+    51 | 临时 HObject / HRegion / HXLDCont 显式释放（内存泄漏治理）
+
+说明：第一部分（01 ~ 10、40）是图像显示链路：文字随图缩放（放大跟随、窗口缩小时
+      按窗口短边封顶、过小不画）、模块窗口送图与窗口路由、背景图与 ROI 的
+      绘制层、十字/信息条、HWndCtrl 的 part 与鼠标交互、窗口级重绘缓存累积
+      导致的文字重影、尺寸变化时的视图锁与重绘，以及 YOLO 结果图在主界面的
+      显示（斜框角点、文字去黑底、按类别分色）。
+      第二部分（11 ~ 37）是软件功能问题：YOLO 逐项角度输出与低配适配、
+      相机按钮状态、流程加载容错、WPF 输入队列、模板深拷贝、配置持久化、
+      图像文件读写、通讯状态通知与保活、流程栏鼠标命中判定、边缘扫描排序、
+      用户输入校验（脏数据存进配方导致窗口打不开）、无边框窗口边缘缩放、
+      画布控件的线程约束、重排配对的复杂度上限。
+      第 31 ~ 35 项为 12-07 第二次追加：YOLO 结果排序（含模块窗口结果图刷新与
+      容差口径）、存储图像对非图像输入的处理、模块异常兜底、PLC 位解析与
+      主程序 bool 解析。
+      第 36、37 项为 12-07 第三次追加：YOLO 动态模型的运行尺寸（此前固定按导出
+      元数据的 640 跑，训练 1280 的模型等于白练）与模块整体耗时优化（预处理、
+      旋转框 NMS、结果图绘制三条链路）。
+      第 38、39 项为 12-09 追加：模板匹配的轮廓对位（重新学习后轮廓与实物错开）
+      与多目标匹配的缩放范围（上限被写成下限，运行时恒按最小比例缩小再找）。
+      第 40 项为 12-10 追加（图像显示类补录在清单末尾）：缩放软件窗口后主界面
+      图像被拉伸变形，属 HWndCtrl 的 part 宽高比没有跟着窗口走。
+      下列「验收」栏记录的是验收方式，「[已通过]」为用户已确认。
+      第 41 ~ 45 项为 12-11 追加（配方切换 PLC 写入/提示、节点耗时冻结、相机
+      列表空白、ModbusTCP 重连、单次采集未观察 Task 异常）。
+      第 46 ~ 52 项为 12-15 追加：模板匹配多模板改造（46 ~ 49）、海康相机内存池
+      （50）、临时 HObject 显式释放（51）、ROI 手柄大小可调（52，图像显示类补录）。
+      第 46 ~ 52 项验收状态均为待现场确认。
+      背景：11-03 已通过重新编译解决"启动崩溃"（旧 exe 为 D 盘时代产物，
+      源码修复从未编译进运行目录），本次优化均基于该新版本。
+
+################################################################################
+#  第一部分  图像显示类优化（第 01 ~ 10 项）
+################################################################################
+
+================================================================================
+01  文字标记不随图像放大（放大不跟着变大，图像区缩小时又显得过大）    2026-12-02
+================================================================================
+现象  : 两个方向都不对：
+        ① 【视觉图像】滚轮放大后绿色框变大，YOLO/测量文字仍是原字号；
+        ② 主界面图像区被拖得很窄时再触发拍照，文字反而相对图像大得离谱，
+           一屏几十个引脚/缺陷标签叠在一起，糊成一整块绿，把画面盖住。
+根因  : ① 文字经 HText -> ViewWindow.DispText -> HWndCtrl 绘制，SetFont 的字号
+           单位是「窗口像素」，与图像无关；滚轮只改 ViewPort.ImagePart，
+           重绘时不换算字号，所以字不跟着放大。
+        ② 反向同理：窗口只剩三四百像素、图像被缩到 1/7，同一句 14 号字
+           占的比例从 1% 涨到 5% 以上。而 YOLO 标签自己的折算公式
+           （YoloClsViewModel.GetWindowZoom）只拿窗口高度除以图像高度：
+           图像按宽度适配、上下留黑边时，高度比远大于真实缩放比
+           （实测 2448x2048 图放进 340x620 窗口：宽比 0.14、高比 0.30），
+           字号被高估两倍多 —— 窗口越窄、黑边越多、标签越大，正是现场现象。
+改动  : 03ThirdPartyDll\VM.Halcon\Model\HWndCtrl.cs
+        - 放大方向：新增总开关 TextScaleWithImage（设 false 可回退旧行为），
+          倍率上下限 1.0~6.0、字号上限 120 像素，只放大不缩小；
+          倍率 = ImageWidth / ViewPort.ImagePart.Width；加 lastFontSize 缓存，
+          缩放时大量标签重绘不重复查字体。
+        - 缩小方向：新增 TextMaxWindowRatio=0.035、TextMinWindowFontSize=4，
+          新增 LimitFontToWindow()，把字号压到「窗口短边 x 3.5%」以内。
+          只压小不放大，窗口正常时算出的上限远大于原字号，行为与原来一致。
+        02Plugins\015深度学习\Plugin.YoloCls\ViewModels\YoloClsViewModel.cs
+        - GetWindowZoom 改为取 min(宽比, 高比)，与 HALCON keep_aspect_ratio
+          一致，标签字号不再被黑边放大。
+        - 折算后字高不足 4 像素时不再画文字、只画检测框（MinReadableLabelPx）：
+          这种尺寸下笔画必然连成实心块，画出来只是污染画面。窗口拖大或滚轮
+          放大后自动恢复文字。
+影响  : 所有经 HText 显示的文字（YOLO 标签、测量标注、引脚序号等）。
+        主界面窄窗口下标签会消失、只留框，属预期；放大窗口即可恢复。
+验证  : 编译 RC1=0 RC2=0、0 个 CS 错误；按新公式验算：
+        2448x2048 图放进 340x620 窗口，缩放比 0.139（旧算法按高度算成 0.30），
+        标签折算 2.9 像素 -> 不画文字；同一窗口滚轮放大 4 倍 -> 0.556、12 号。
+        启动到主界面 Responding=True，无 startup_error、无卡死日志。
+验收  : [已通过] 滚轮放大，确认标签同步变大；觉得过大/不够可调倍率上限。
+        [待确认] 把图像区拖到很窄再拍照，确认只剩检测框、不再糊成绿块；
+        拖宽后自动恢复文字标签。
+
+================================================================================
+02  点开过【采集图像】后，主界面【视觉图像】不再刷新    2026-11-12
+================================================================================
+现象  : 流程栏双击打开过【采集图像】模块再关闭，继续运行流程时流程栏照常显示
+        耗时和 OK 标记，但主界面图像停在旧画面。
+根因  : 框架"模块窗口关闭后状态未复位"的缺陷，非相机/算法问题。
+        - ProcessView.xaml.cs:1358-1368 双击时无条件 new 模块窗口写入 ModuleView。
+        - ModuleViewBase.OnClosing 里 IsClosed = true 被注释掉，ModuleView = null
+          又只在 ClosedView==true 时执行；同时 mWindowH 被 Dispose 置 null。
+        - 关窗后留下"僵尸引用"：ModuleView != null && IsClosed == false &&
+          mWindowH == null，所有按 IsClosed 判据选窗口的代码全部误判为"模块窗口
+          还开着"，拿到 null 后跳过绘制（含 GrabImageViewModel.ExeModule 刷主图）。
+        - 旁证：YoloClsViewModel 原注释逐字记录此坑；MotionViewBase 有正确版本。
+改动  : 01Main\VM.Start\Core\ModuleViewBase.cs   OnClosing 补 IsClosed=true 并清引用
+        01Main\VM.Start\Core\ModuleBase.cs       新增统一 ResolveDisplayWindow()，
+                                                判据补 mWindowH != null，WindowH 与
+                                                ShowHRoi() 统一改用它
+        02Plugins\001图像处理\Plugin.GrabImage\...\GrabImageViewModel.cs
+                                                ExeModule 刷图改用统一入口
+        02Plugins\015深度学习\Plugin.YoloCls\...\YoloClsViewModel.cs
+                                                删掉与基类同名的临时补丁方法
+        新增 NEW\build_grab.cmd（单独编译采集图像插件）
+验证  : 主编译 RC1=0 RC2=0、插件编译 RC=0，0 错误；13:48:11 启动成功。
+验收  : [已通过] 打开【采集图像】-> 关闭 -> 运行流程，确认主界面继续刷新；
+        顺带验证"点开过模块后画框消失"的老问题是否一并解决。
+
+================================================================================
+03  重新拍照后左下角【显示图像信息】被隐藏    2026-11-12
+================================================================================
+现象  : 右键勾选后左下角显示图像信息，重新运行流程拍照后信息消失，菜单却仍勾着，
+        需再点两次菜单才恢复。
+根因  : "菜单勾选"与"状态条可见性"被两处代码分开管理。
+        - ClearWindow() 无条件 m_CtrlHStatusLabelCtrl.Visible = false，但不改 Checked。
+        - 随后 Image setter -> ChangeEnable() 只恢复菜单 Enabled，不恢复状态条 Visible。
+        - ViewDic.GetCanvas 是字典缓存，控件不重建，Checked 一直为 true，所以
+          CheckedChanged 不会再触发。
+改动  : 03ThirdPartyDll\VM.Halcon\VMHWindowControl.cs
+        - 新增 SyncStatusBar()：状态条只由 barVisible_strip.Checked 驱动，鼠标事件
+          先摘再挂保证幂等，换图后立即把文本刷成新图尺寸。
+        - CheckedChanged、showStatusBar()、ChangeEnable() 统一调用；ClearWindow()
+          不再隐藏状态条、不再置灰菜单项（清窗口不该改变显示偏好）。
+备注  : 首次编译曾因 VM.Start 进程占用 DLL 报 MSB3021/3027；
+        编译前务必先关闭软件。
+验证  : 进程退出后重编 0 错误；14:06:09 启动成功，无崩溃文件、无新增错误日志。
+验收  : [已通过] 勾选一次 -> 运行流程拍一张 -> 左下角应保持显示并更新尺寸。
+
+================================================================================
+04  【斑点分析】图像显示与 ROI（黑屏 / ROI轮廓 / 手柄放大）    2026-11-26
+================================================================================
+说明：本项含两段 —— 04-1 是打开模块时的送图与窗口路由（黑屏），
+      04-2 是 ROI 轮廓绘制与手柄尺寸，二者同属斑点分析模块的显示链路。
+
+  ◆ 04-1  打开时不显示历史图像（黑屏）
+--------------------------------------------------------------------------------
+现象  : 打开【斑点分析】窗口里没有原图、整片黑；有时能看到青色框/十字/文字
+        标记，但看不到背景图像（标记层正常、背景图缺失）。
+根因  : 两层原因叠加，前者是 Blob 自身缺送图，后者是宿主布局时序：
+        (1) Blob 插件自身缺送图，非框架问题。
+        - 框架双击打开模块只 new 窗口 + ShowDialog()，不补刷图像，全靠模块 Loaded()。
+        - 对照模块（MeasureRect、FitLine、LinesDistance、GrabImage、YoloCls 等十几处）
+          Loaded() 都有一句无条件把 DispImage 送进 mWindowH，Blob 唯一那句被注释掉。
+        - Blob 的间接路径还会把图送错窗口（IsClosed 初值 true）、"清了不重画"
+          （ClearWindow + HobjectToHimage 的引用相等守卫）、以及提前 return。
+        (2) WinForms 宿主布局时序。
+        - 窗口刚创建时 ViewPort.WindowSize 为 0，ResetWindow 算出的 ImagePart 无效；
+          fit 只在送图那一刻做一次，SizeChanged 若已提前触发就不会再来。
+        - 背景图走 HObjImageList 显示列表故画不出；ROI/文字是直接 DispObj 画到窗口
+          像素，不受 ImagePart 影响，所以仍可见 —— 正好是"有标记没原图"。
+改动  : 02Plugins\001图像处理\Plugin.Blob\Views\BlobView.xaml.cs
+                                    构造函数提前创建 mWindowH 并挂到宿主
+        02Plugins\001图像处理\Plugin.Blob\ViewModels\BlobViewModel.cs
+                                    Loaded() 去掉提前 return、同步私有窗口字段、
+                                    末尾兜底送历史图；ShowImage() 直接赋 Image 绕开
+                                    引用相等陷阱；ShowRoi() 用同一套窗口路由；
+                                    Loaded 里用 Dispatcher.BeginInvoke 等布局完成后
+                                    补图 + DispImageFitImage() 重算 ImagePart；
+                                    新增 GetHistoryImage() 从主界面兜底取图（只用于
+                                    显示，不写回 DispImage）
+        新增 NEW\build_blob.cmd（单独编译 Blob 插件）
+验证  : 编译 RC=0、0 错误；Plugin.Blob.dll 更新后软件启动正常，打开模块即见
+        原图与标记。
+备注  : 14:39:19 "连接 192.168.1.90:502 失败" 是 PLC/Modbus 设备，与显示无关。
+验收  : [已通过] 关掉重开软件加载新 dll -> 先手动运行一次流程让主界面出图
+        （软件重启后方案不会自动跑流程）-> 再双击【斑点分析】，应同时看到原图和标记。
+
+  ◆ 04-2  ROI 轮廓不显示 + 可拖动手柄放大三倍
+--------------------------------------------------------------------------------
+现象  : 打开「斑点分析」算法后，窗口里有图像，但 ROI 矩形/圆形轮廓不显示；
+        同时要求把 ROI 上可拖动的小方块放大三倍（原来太小，抓不住）。
+根因  : 1) 轮廓不画：ShowRoi() 的显示条件写的是「DispDrawRoi || view.IsClosed == false」。
+           ModuleViewBase.IsClosed 初值就是 true，框架要到 Loaded 走完才置 false，
+           而 DataContext 绑定阶段（ROI 类型/阈值等属性初始化）触发的第一次 ShowRoi
+           早于这一步，于是图像照常显示、ROI 被整段跳过。之后 ThresholdChanged 里
+           只有「拿到阈值结果」才再调一次 ShowRoi，中间任何提前 return
+           （没有 DispImage、通道数未知、阈值结果为空）都会让 ROI 停在没画的状态。
+        2) 手柄太小：ROI 手柄绘制尺寸写死为 4（Rectangle1 是 6、坐标直线是 1），
+           2448 宽图缩到 880 像素窗口时一个手柄只有 1.4 像素，基本点不中。
+改动  : - 03ThirdPartyDll\VM.Halcon\Model\ROI.cs：新增三个常量
+          HandleHalfSize=12（原值 4，放大 3 倍）、HandleHalfSizeRect1=18（原值 6）、
+          HandleHalfSizeTiny=3（原值 1）。以后调大小只改这三个值。
+        - ROIRectangle2 / ROIRectangle1 / ROICircle / ROILine / ROIPoint /
+          ROICircularArc / ROICoordLine 的 Draw + DisplayActive 全部改用上述常量
+          （圆弧起始点手柄的 GenRectangle2ContourXld 同步改为 12）。
+        - ROIController.mouseDownAction 的手柄命中半径 15 → 45，
+          与放大后的手柄匹配，否则方块变大了边缘反而点不中。
+        - ROIController.PaintData：单个 ROI 绘制加 try/catch，激活 ROI 用 TryGetValue 取，
+          避免一个 ROI 画失败或键已被删除就把整窗 ROI 全带掉。
+        - HWndCtrl.Repaint：ROIManager.PaintData 单独 try 包裹
+          （「图像已画好、ROI 却一个都不显示」正是这里抛异常被外层 catch 吞掉的表现）。
+        - Plugin.Blob\ViewModels\BlobViewModel.cs：
+          · ShowRoi 的判据由 view.IsClosed 改为「view != null && view.mWindowH != null」，
+            窗口一活着就画，不再受 IsClosed 早期为 true 的影响；
+          · ThresholdChanged 在 ClearROI 之后先无条件 ShowRoi() 再算阈值，
+            后面任何提前 return 都不会留下「没有轮廓」的窗口；
+          · Loaded 的布局完成后兜底再 ShowRoi() 一次（早期控件 0 尺寸画了也看不见）。
+验证  : 新建 HWindowControl 实测：DispROI 后矩形/圆形轮廓与手柄均正常显示；
+        继续 Repaint、ClearROI（十字勾选状态）、重新 DispROI 均不丢轮廓；
+        2448 宽图缩到 880 像素窗口时，手柄由约 1.4 像素变为约 4.3 像素（3 倍）。
+        编译 RC=0（VM.Halcon + Plugin.Blob），无 error。
+验收  : [已通过] 2026-11-27 用户确认。打开斑点分析：能看到 ROI 矩形/圆形的
+        轮廓与四角/中心方块；方块比原来大一圈、容易点中；拖动方块能正常
+        改变 ROI 大小/位置。
+
+================================================================================
+05  连续采集时【显示十字】不能持续存在    2026-11-12
+================================================================================
+现象  : 连续采集时右键勾选「显示十字」，十字只在当前帧出现，下一帧就被冲掉。
+根因  : 十字由 PaintCross() 用 DispLine 直接画在窗口像素上，不在 HObjImageList
+        显示列表里；HWndCtrl.Repaint(HWindow) 开头 ClearWindow() 重绘显示列表时会
+        把十字冲掉，而 PaintCrossEvent 原先只在 MouseWheel / MouseUp 触发，重绘时
+        不触发。连续采集又直接调底层 displayImageWithoutFit()，绕过 Image setter，
+        既不走 ChangeEnable()->PaintCross()，也不同步 hv_imageWidth/Height（十字算
+        中心靠它，未同步时是 0，压根画不出来）。
+改动  : 03ThirdPartyDll\VM.Halcon\Model\HWndCtrl.cs
+        - Repaint(HWindow) 与 ClearROI() 末尾各补 PaintCrossEvent?.Invoke()，
+          每次重绘自动补画十字，覆盖连续采集/拍照/缩放/ROI 变化全部路径。
+        03ThirdPartyDll\VM.Halcon\VMHWindowControl.cs
+        - PaintCross() 重写：判空 + 尺寸有效性检查、删掉多余的
+          HRegion/AreaCenter/HXLDCont 死代码、画完恢复绘图色避免污染 ROI。
+        - 新增 DisplayImageWithoutFit()：同步图像尺寸、启用右键菜单项、送图、
+          SyncStatusBar()；不走 Image setter，避免每帧 fit 重置用户缩放视图。
+        01Main\VM.Start\ViewModels\CameraSetViewModel.cs
+        - 连续采集回调改走控件层入口并加窗口判空。
+影响  : 改在重绘层，所有图像窗口受益（主界面拍照后十字/信息条同样保持）。
+验证  : 编译 0 错误；15:24:54 VM.Halcon.dll、15:25:04 VM.Start.exe 更新，
+        15:25:52 启动成功，无 startup_error.txt。
+验收  : [已通过] 相机设置 -> 连续采集 -> 右键勾「显示十字」，后续每帧应持续存在；
+        取消勾选立刻消失；顺带确认「显示图像信息」也持续显示。
+
+================================================================================
+06  主界面/算法窗口图像显示（循环运行时图像缩放拖拽异常/采图视图异常）    2026-11-27
+================================================================================
+现象  : 1) 滚轮缩放后图像往一侧跑；拖拽越拖越快，画面瞬间飞走或闪回左上角。
+           （YOLO 检测窗口正常，因为它是 WPF Image 自绘缩放，不走这条链路。）
+        2) 循环运行时画面突然闪成「放大很多的左上角 / 右下角」，拖拽不流畅。
+        3) 放大后拖到图像边角，画面上只剩一个角 + 右侧/下方大片纯黑。
+        4) 循环运行时拖拽乱跳；循环关闭时一切正常。
+        5) 采图后画面停在被放大的某一处，滚轮缩放和左键拖拽完全没反应，
+           点右键菜单【适应图片】才恢复整图。
+        6) 采图后希望固定按「适应图片」显示：整幅图完整可见、保持图像宽高比
+           （窗口比例不一致时上下或左右留黑），不要停在上一次的放大视图上。
+根因  : 归纳为 6 条（A~F），全部在 HWndCtrl / ViewWindow 内：
+        A. 坐标语义搞错。HMouseEventArgs.X/Y 实测是「图像坐标」而不是窗口像素
+           （884 像素宽窗口、part 0..2447 时鼠标在像素 450 处 e.X=1247）。
+           旧代码在 MouseWheel 里又按 part/窗口比例换算了一次，锚点算错 → 缩放偏。
+           MouseMoved 里 StartX = e.X - MotionX 恒等于 StartX（起点从不更新），
+           每帧都在用「按下点→当前点」的累计位移再平移，拖越久偏得越远。
+        B. 视图(part)退化、越界或被复位。
+           · 控件 0 尺寸时 ratio = 0/0 = NaN，强转 int 得 0 → part 0x0 →
+             HALCON 把左上角一点无限放大（现场「放大很多的左上角」）。
+           · 旧代码只把「视图中心」限制在图像内（ClampViewCenter），中心贴边时
+             part 可以半屏落在图像外 → 图像只画在左上那块，其余纯黑
+             （现场「只剩一个角 + 大片黑边」）。
+           · 窗口句柄重建（控件重挂 WinFormsHost、HwndHost 重建等）会把 part
+             悄悄复位成 HALCON 默认值 (0,0,窗高-1,窗宽-1)，即按窗口像素 1:1
+             显示图像左上角；而内部记录的视图仍是用户的缩放，两边不同步。
+        C. 交互期间被后台送图顶掉。循环运行时流程线程每帧送图，只要某一帧改过
+           part（换图尺寸、fit、快照恢复、SizeChanged），同一屏幕位置对应的
+           e.X 就换了参照系 → 位移算错、画面乱跳；不跑流程时没有这些改动，
+           所以表现为「循环关闭时正常」。不同尺寸的图交替送时，旧代码每遇不同
+           尺寸就「丢弃快照 + 重新 fit」，视图每两帧被弹回整图一次 → 闪烁。
+        D. drawModel（绘制模式）残留。MouseWheel / MouseDown / MouseMoved 第一行
+           都是 if (drawModel) return，一旦为 true 滚轮和拖拽被直接丢弃。
+           各插件涂抹循环在 finally 里用 WpfFocusHelper.IsCurrentPaintLoop(gen)
+           判断「是否最新一轮」，而这个代号是全局静态的（跨窗口、跨模块）：
+           该窗口只要不是最新一轮（切换过模块、连点几次绘制/擦除）就永远不复位
+           → 滚轮/拖拽全被拦，画面停在绘制时那块放大的视图。
+        E. 第一张图 + MousePressed 卡住。鼠标在窗口外松开、弹窗抢焦点时 HMouseUp
+           收不到，MousePressed 长期为 true → IsUserInteracting 永真；
+           而旧 AddIconicVar 只在「尺寸变化且 oldW > 0」时映射视图，
+           第一张图（oldW == 0）两个分支都不进、什么都不做 →
+           ImageWidth/ImageHeight 已同步，ImgRow1..ImgCol2 仍是 0，
+           窗口 part 保持默认 128x128 = 现场看到的「放大某一处」；
+           随后 displayImage 又因 IsUserInteracting 为真只重画不 fit，
+           画面就永远卡在那里，直到用户滚一次滚轮才自愈。
+        F. 采图误用「保留用户视图」策略。displayImage 里
+           keepUserView = UserViewChanged && HasUserViewSnapshot 是为循环刷图
+           设计的（否则每帧把用户缩放弹回整图），但采集模块共用同一条路径，
+           于是「上次放大/平移过 → 下次采图仍停在放大处」；另外滚轮后 300ms 的
+           IsUserInteracting 冷却期内采图，连整图适配都会被跳过。
+改动  : 文件：03ThirdPartyDll\VM.Halcon\Model\HWndCtrl.cs、ViewWindow.cs、
+        VMHWindowControl.cs，以及 02Plugins\001图像处理\Plugin.GrabImage 的
+        ViewModels\GrabImageViewModel.cs。
+        1) 坐标语义与拖拽（对应 A）
+           - MouseWheel 直接把 e.X/e.Y 交给 ZoomImage，撤销重复换算；
+             锚点越界（鼠标移出窗口后 HALCON 仍给上一次位置）改用「视图中心」，
+             不再贴边（贴边等于每次往角落挤一点，连续滚动一路缩成左上角）。
+           - 拖拽改为「光标在控件内的像素增量 × 当前 part/控件比例」，
+             位移与 part 完全无关；锚点每帧用真实光标位置推进，不隔帧丢步。
+           - MoveImage 的 part 宽高改由 ImgCol1..ImgRow2 计算（不再沿用
+             ViewPort.ImagePart，part 被复位过时会把缩放比一次改成窗口大小）；
+             写入整数 part 后把 ImgCol1/ImgRow1 对齐回整数，避免小数累积错位；
+             单帧位移限幅为当前视图宽/高的一半，防流程线程插进来的突变。
+           - 滚轮步长定为每格 12%（缩放因子 0.88），实测 part 宽 2665 → 2345。
+        2) part 自愈与限位（对应 B）
+           - 新增 EnsurePartConsistent()：Repaint / ClearROI 开头用内部记录校验
+             真实 part，不一致立即写回，记 00Exe\Log\PartRepair_yyyyMMdd.log。
+           - 新增 ClampPartBounds(tag)：视图比图像小（放大态）整块压回图像内；
+             视图比图像大（缩小态）图像居中、上下左右对称留黑。在 ZoomImage /
+             MoveImage / RestoreUserView 三处调用，修正记 ViewDiag_*.log。
+             **以后任何改 part 的新代码都必须过这道限制。**
+           - ResetWindow 取不到窗口尺寸时不再 return（否则 part 停在默认
+             128x128），改为按整图兜底；计算结果宽高 < 2 退回整图；
+             SetImagePart / ZoomImage / CaptureUserView / RestoreUserView
+             全部拒绝退化矩形；ResetWindow(false)（适应窗口）时内部记录同步整图。
+           - 新增 EnsureViewApplied(tag)：显示结束后读一次真实 part，
+             与内部记录差 2px 以上就直接 HalconWindow.SetPart 写回
+             （绕开 HWindowControl.ImagePart 在句柄未创建时被静默丢弃的问题），
+             displayImage / displayImageWithoutFit / 窗口尺寸变化三处都调用。
+           - VMHWindowControl.Image setter 不再立刻 Dispose 上一张图（旧图还在
+             显示列表里，采集线程提前释放会让 UI 重绘到已释放对象，画面花），
+             改由下一次 addImageShow 的 ClearList() 在 UI 线程统一释放。
+        3) 交互保护与互斥（对应 C）
+           - 新增 IsUserInteracting（左键按下~松开 + 滚轮后 300ms）：期间送图
+             只重画不 fit、不恢复快照、不改 part；换图尺寸也不 SetImagePart；
+             SizeChanged 适配直接跳过。
+           - 新增 ViewSyncRoot 锁：MoveImage / ZoomImage / ResetWindow /
+             RestoreUserView / Repaint 与整段 displayImage 共用，杜绝读到
+             一半新一半旧的中间值。
+           - 交替尺寸不再「丢快照 + 重新 fit」，改为按比例把用户视图映射到
+             新图（RestoreUserViewCore）再 ClampPartBounds 限位。
+           - SizeChanged 适配的判据与 displayImage 统一为「用户操作过 + 有快照」，
+             避免把从未手动缩放的旧快照恢复回来。
+        4) drawModel 残留（对应 D）
+           - 【适应图片 / 适应窗口】先复位 DrawModel 再 fit（绘制循环是阻塞 UI
+             线程的，此刻还能点菜单就说明没有活动会话）；窗口关闭/销毁强制复位。
+           - 滚轮在绘制模式下连续被拦 3 次判为残留会话，自动退出
+             绘制模式并继续缩放；左键不计数，避免误伤正在涂抹的会话。
+           - 记 00Exe\Log\InteractDiag_yyyyMMdd.log（绘制模式 / 鼠标按下 /
+             图像尺寸 / part），复现时可直接判断成因。
+        5) 第一张图与 MousePressed（对应 E）
+           - addImageShow 送图前先 RecoverMousePressedIfStuck，按真实按键状态
+             纠正卡住的 MousePressed（用户真在拖拽时不会误判）。
+           - AddIconicVar 补「第一张图直接 SetImagePart(整图)」分支；
+             尺寸没变但 IsPartSane() 为 false（记录被清零/越界/句柄刚重建）
+             也重设整图；ZoomWndFactor 加 ViewPort.Width > 0 除零保护。
+           - 新增 IsPartSane()：窗口/图像尺寸有效、宽高 >= 2、不超过图像 8 倍、
+             视图中心落在图像内。
+           - 新增 RecoverBadView(tag)：记录不合理时按控件尺寸恢复整图并重绘；
+             MouseWheel / MouseDown 开头先自愈再继续；MoveImage 遇退化 part
+             也不再只是「放弃这一帧」。EnsurePartConsistent 加 IsPartSane 守卫，
+             脏记录绝不写回 part（旧代码会「越修越坏」）。
+           - ViewWindow 交互分支里若 NeedsInitialFit（还没有任何有效视图）
+             仍做一次整图适配；VMHWindowControl 订阅 HandleCreated，
+             句柄晚于首次送图创建时补一次适配。
+        6) 采图固定「适应图片」（对应 F）
+           - HWndCtrl 新增一次性标记 RequestForceFit() / ConsumeForceFit()。
+           - ViewWindow.displayImage 先 ConsumeForceFit()，命中时不受交互冷却
+             限制、不恢复用户快照，直接 ResetWindow(true) 并顺手 ClearUserView()，
+             避免下一帧又被恢复回来；只清标志不额外重绘，不增加闪烁。
+           - Plugin.GrabImage 在采图显示前（Image setter 之前）与打开图片对话框
+             换图时打标记；循环刷图没有标记，行为完全不变。
+验证  : 全部用最小可运行程序（纯英文路径 + 真实 VMHWindowControl + 真实光标
+        驱动）实测，不是估算：
+        · 滚轮锚点漂移 (0.2, -0.3) 像素；放大后拖动 100 像素，视图位移 281 个
+          图像单位，与当前 part/窗口比例 2.71 相符。
+        · 拖拽线性：8 次 +50 像素，每步增量恒为 -29（理论 -28.9），无隔帧丢步；
+          修复前是 -52、0、-51、0 的交替步进。
+        · 循环送图 25fps + 真实光标拖 6x40 像素：循环关闭 -44/步，循环运行
+          同样 -44/步（修复前循环运行乱跳）。
+        · 交替送 2448x2048 与 1224x1024 两张图：每步 -22（半尺寸等比位移），
+          视图不再被弹回整图；拖拽中控件宽度逐步加 12px，步进 -44→-38 平滑过渡。
+        · 把 part 强制复位成窗口像素（模拟句柄重建）后，下一帧送图即自愈；
+          循环送图 + 缩放/拖拽 13 步压力测试全程无退化 part、无误报修复。
+        · 放大到 part 444x341 后推出图像右下边界，最终 part=[858,1010-1199,1454]
+          完整落在 2448x2048 内（修复前越界约半屏、只剩一角 + 黑边）。
+        · 绘制模式：连滚 14 次，第 3 次自动退出绘制模式后缩放正常；连点 15 次
+          左键仍保持绘制模式（不误伤）。
+        · 脏视图（反射把内部记录置 0）：滚一次滚轮 part 由 0x0 恢复为
+          [128,56-1928,2401]；按左键拖拽同样自愈；日志有对应记录。
+        · 第一张图（900x720 窗口 / 2448x2048 图）：
+          A 场景 MousePressed 置 true 后首次送图 → part 由 [0,0-127,127]
+            变为 [0,-109-2046,2556] 2665x2046（旧版本停在 127x127）；
+          B 场景 记录清零 + part 打回 128x128 后送同尺寸图 → 自动恢复；
+          C 场景 窗口显示前就送图 → shown 后仍是正确整图视图。
+        · 采图强制适应：适应图片 [0,-109-2046,2556] → 滚轮放大到
+          [231,192-1815,2256] → 冷却内紧接着采图，立即回到 [0,-109-2046,2556]
+          且 UserViewChanged=False。
+        编译：VM.Halcon / Plugin.GrabImage / Plugin.Blob 各轮 RC 均为 0，
+        00Exe 文件数 711；打包前核对一致。
+        现场日志定位：InteractDiag_20261126.log 单条记录
+        「[Wheel] 内部视图异常，自动恢复整图；绘制模式=False 鼠标按下=False
+          图像=5472x3648 part=[0,0 0x0] 实际part=[0,0..127,127]」
+        即直接坐实 E 条（滚轮那一刻才纠正 MousePressed，此前一直为 true）。
+验收  : [已通过] 用户 2026-11-27 确认：滚轮缩放以光标为中心、拖拽跟手不加速、
+        循环运行不闪不跳、放大拖到边角不出现「一角 + 黑边」、采图后不再停在
+        放大处（含第一次采图）、每次采图固定按适应图片比例显示。
+        若以后重现：先看 00Exe\Log\InteractDiag_*.log 有无
+        「MousePressed 卡住已自愈」「内部视图异常，自动恢复整图」
+        「part 未落到窗口，强制写回」，再对照本条 A~F 归类；
+        ViewDiag_*.log / PartRepair_*.log 分别对应 part 越界修正与 part 复位自愈。
+
+================================================================================
+07  【插件对位】反复拍照后主界面文字标记重影    2026-11-30
+================================================================================
+现象  : 流程循环运行（反复拍照）一段时间后，主界面【视觉图像】里的引脚序号
+        出现重影：同一颗引脚上叠着两套甚至多套序号，位置还不一样；
+        引脚位置略有漂移时最明显 —— 旧批次留在原处，新批次画在新处，
+        看起来就像「标记漂移」或者「算法标错位」。
+        引脚数量越多、循环跑得越久，叠出来的层数越多。
+根因  : 文字标记的画法有两层：模块自己的 ROI 列表（mHRoi）和窗口级重绘缓存
+        （HWndCtrl.roiTextList）。
+        模块侧每轮 Execute 开头确实清了自己的 mHRoi，但窗口级的 roiTextList
+        只在「送新背景图」时（addImageShow -> ClearHObjectList）整体清空。
+        流程循环往往比主界面刷新快：同一个模块在两次送图之间会重画好几轮，
+        每轮都往 roiTextList 追加一份，界面重绘时把历史批次一起画出来，
+        就是现场看到的重影。实测：连画 3 轮，缓存里是 4 -> 8 -> 12 条。
+改动  : 03ThirdPartyDll\VM.Halcon\Model\HWndCtrl.cs
+        - 新增 RemoveTextsOfModule(moduleEncode, moduleName)：按模块编号 + 模块名
+          摘掉该模块已登记的文字，不影响同窗口里其它模块的文字。
+        03ThirdPartyDll\VM.Halcon\ViewWindow.cs
+        - 新增同名透传方法。
+        01Main\VM.Start\Core\ModuleBase.cs
+        - ShowHRoi()（全量重画本模块 ROI 的入口）在重画前先调
+          RemoveTextsOfModule 清掉本模块上一批文字。
+          因为 ShowHRoi() 是从 mHRoi 全量重画，先清缓存再重画不会丢内容，
+          同一批里的多条文字（每个引脚一条）逐条追加，不受影响。
+验证  : · build_nogui.cmd RC1=0 RC2=0、0 错误；VM.Halcon.dll、VM.Start.exe
+          16:17 部署。
+        · 缓存累积与修复对照（真实 Halcon 窗口，读 HWndCtrl 内部 roiTextList）：
+          不清缓存连画 3 轮 = 4 / 8 / 12 条（复现现场重影）；
+          每轮重画前清一次 = 4 / 4 / 4 条（稳定）。
+        · 隔离性：窗口里同时有「插件对位」4 条 + 「边缘扫描」1 条时，
+          清「插件对位」后剩 1 条，没有误删其它模块的文字。
+验收  : [已通过] 流程循环运行 10 分钟以上，主界面引脚序号始终只有一套，不叠影；
+          中途手动挪一下料/工件再继续跑，旧位置的序号应随新一帧消失，
+          不会留在画面上。
+        · 打开模块窗口看结果、再关掉，主界面文字同样只有一套。
+
+================================================================================
+08  【YOLO检测】旋转框在主界面画成水平框、角点输出缺失（斜框角点）    2026-11-18
+================================================================================
+现象  : 同一旋转目标，模块窗口里是斜框，主【视觉图像】里却是水平框；
+        输出的 X/Y、P1X..P4Y 对旋转框也不准。
+根因  : YoloOnnx\Yolo.cs 的 ONNX 推理路径（InferenceObb）只写了 Angle，
+        从来没有生成 Boxes.Corners（只有未使用的 Yolo-OpenVINO.cs 那条路有）。
+        于是主界面 Halcon 只能走 else 分支 GenRectangle1 画水平矩形；
+        BoxSorter.Left/Top 退化成"中心 - 宽/2 高/2"（不是旋转后真正的最左/最上点）；
+        CornerAt() 也只能退回轴对齐四角。
+改动  : 03ThirdPartyDll\YoloOnnx\Yolo.cs InferenceObb() 在 NMS 之后补：
+        b.Corners = Yolo_OpenVINO.Xywhr2Corners(b.X, b.Y, b.Width, b.Height, b.Angle)
+        （Xywhr2Corners 为 internal，同程序集可直接用；IoU 用不到角点，放 NMS 后即可）。
+        角度单位不受影响：ONNX 张量原始值为弧度，内部 Boxes.Angle 保持弧度，
+        对外输出的 Angle[] / Angle1..N 仍是度。
+验证  : build_nogui.cmd RC1=0/RC2=0、0 错误；00Exe\Plugins\YoloOnnx.dll 16:18、
+        Plugin.YoloCls.dll 16:19、VM.Start.exe 16:18 更新。
+验收  : [已通过] 主界面框随角度倾斜且与模块窗口一致；P1X/P1Y..P4X/P4Y 连成四角。
+
+================================================================================
+09  【YOLO检测】检测结果图文字去掉黑色背景（文字）    2026-11-23
+================================================================================
+现象  : YOLO 模块窗口检测结果图里，类别/置信度文字下面带一块半透明黑色方块，
+        遮挡底图内容。
+根因  : 03ThirdPartyDll\YoloOnnx\InferenceResult.cs 的 DrawRects()（detect/obb 路径
+        GDI+ 绘制）先用 SolidBrush(Color.FromArgb(200,0,0,0)) 的 backgroundBrush
+        调 g.FillRectangle 画文字背景，再 g.DrawString，于是黑底被画进结果图。
+改动  : 删除 backgroundBrush 及对应的 g.FillRectangle，文字直接画在透明底上，
+        底图内容原样透出。
+未改  : - 分割（segment）/分类（classify）绘制里也有文字背景填充，但代码实际用的是
+          绿底（LimeGreen），不是黑底，不在本次需求范围；
+        - 主界面 Halcon 的 HText 文字标记（ShowTool 配置）本来就是无背景框，未动。
+验证  : build_nogui.cmd RC1=0 RC2=0、0 错误；YoloOnnx.dll 11-24 11:30 更新到
+        00Exe\Plugins\（源码 11:27 修改，时间吻合）。
+验收  : [已通过] 用户 11-24 16:02 确认验证完成：检测结果图文字无黑色方块、
+        底图正常透出。
+
+================================================================================
+10  【YOLO检测】多标签分色：框与文字按类别不同颜色（分色）    2026-11-24
+================================================================================
+现象  : 原实现只有一个全局 DrawColor，同一个检测结果图里所有框和文字都是同一种颜色，
+        多目标/多类别不易区分。
+需求  : 用户选定「默认自动分色 + 逐类别覆盖」两者都要；模块窗口结果图（GDI+）与
+        主界面流程图像（Halcon 框 + HText 文字）两处都分色，且颜色保持一致。
+改动  : 03ThirdPartyDll\YoloOnnx\LabelColorPalette.cs（新增，已加入 csproj 编译项）
+        - 内置 10 色高区分度色板（red/cyan/yellow/magenta/green/orange/blue/coral/
+          violet/brown）；GetName(id) 按 LabelId 取模自动分配；
+          GetColorName(id, overrides) 优先用逐类别指定色；ToGdi(name) 转 GDI 颜色。
+          同一色名既是 Halcon 色名又是 GDI 颜色，保证两处显示一致。
+        03ThirdPartyDll\YoloOnnx\InferenceResult.cs
+        - DrawReg/DrawRects 增加可选参数 Func<int,Color> colorByLabel，循环内按
+          item.LabelId 取色赋给框画笔与文字画刷（框与文字同色）；未传则回退统一色。
+        02Plugins\015深度学习\Plugin.YoloCls\...\YoloClsViewModel.cs
+        - 新增可序列化 bool _multiLabelColor（默认 false=旧行为统一色）与
+          Dictionary<int,string> _labelColors（LabelId -> 色名，随方案保存）。
+        - GdiColorSelector / HalconColorSelector 两个取色委托（[NonSerialized] 缓存 +
+          dirty 重建）；主界面 DrawBoxRoi 的 HRoi 框色与 HText 文字色改用
+          HalconColorSelector，结果图 DrawReg 传入 GdiColorSelector。
+        - LabelColorRows / AvailableColors / SetLabelColor()，新增 LabelColorRow
+          : NotifyPropertyBase；Names setter 通知刷新类别列表（模型加载后列出各类别）。
+        02Plugins\015深度学习\Plugin.YoloCls\Views\YoloClsView.xaml
+        - 新增「多标签分色」CheckBox 与「各类别颜色配置」Expander：每行一个颜色
+          下拉框可单独指定。注意 VM.Start 的 StatusConverter 只转字符串、不能做 bool
+          反相，统一色输入框未做 IsEnabled 切换（始终可编辑，仅单色模式生效）。
+使用  : 勾选「多标签分色」即按类别自动分色；展开配置可逐类别改色并随方案保存；
+        取消勾选回到原来的统一色模式。
+验证  : build_nogui.cmd RC1=0 RC2=0、0 错误；YoloOnnx.dll 与 Plugin.YoloCls.dll
+        11-24 11:30 更新到 00Exe\Plugins\；UTF-8 校验确认 LabelColorPalette /
+        GetColorName / ToGdi 已编入 YoloOnnx.dll。
+验收  : [已通过] 用户 11-24 16:02 确认验证完成：不同类别框/文字颜色有区分、
+        逐类别改色生效。
+
+################################################################################
+#  第二部分  软件功能类优化（第 11 ~ 28 项）
+################################################################################
+
+================================================================================
+11  【YOLO检测】每个被测物单独输出 Angle（角度）    2026-11-18
+================================================================================
+现象  : YOLO 检测只输出所有被测物的 Angle 数组（double[]），无法按目标单独取角度。
+改动  : 02Plugins\015深度学习\Plugin.YoloCls\ViewModels\YoloClsViewModel.cs
+        WriteDetectResult() 逐项输出段（原有 LabelName/Confidence/X/Y/Width/Height + 序号）
+        新增 AddOutputParam("Angle" + idx, "double", b.Angle * 180 / Math.PI)，
+        与数组 Angle 同单位（度）、同排序口径（Angle1 对应 Angle[0]）。
+        该模块每次运行前 ResetOutputs() 会清空输出字典，目标数变少不会残留旧 AngleN。
+验证  : build_nogui.cmd RC1=0/RC2=0、0 错误；Plugin.YoloCls.dll 15:20 部署。
+验收  : [已通过] 运行一次流程后输出列表出现 Angle1..AngleN（逐项变量运行期动态生成）。
+
+================================================================================
+12  【YOLO检测】低配置主机（无 AVX2）适配（低配主机）    2026-11-25
+================================================================================
+现象  : 把视觉软件和 AI 模型复制到低配置新主机（Pentium Gold G5420，无 AVX2）后，
+        读取模型闪退；回退后端后又依次出现依赖缺失、推理空结果、动态输入报错，
+        需逐层修复才能完成一次正常检测。
+根因  : 四层原因叠加，每修一层即暴露下一层：
+        (1) 随包 OpenVINO 2025.0 的 CPU 插件强制要求 AVX2；G5420 只支持到 SSE4.2，
+            Yolo_OpenVINO.LoadOnnxModel 抛 PlatformNotSupportedException。
+            工程与部署包里本就有完整 ORT 1.20.1 后端，但 ViewModel 原先只走 OpenVINO。
+        (2) 回退 ORT（netstandard2.0）后，App.config 里 .NET Framework 4.7.2 风格的
+            bindingRedirect 把系统程序集指向高版本，新主机 GAC 只有 4.0.0.0，
+            逐个报 RuntimeInformation 4.0.2.0 / System.Runtime 4.1.2.0 缺失。
+        (3) best.onnx 元数据 names = `{0: 'ok'}` 是 Ultralytics 导出的 Python 字典字面量，
+            非合法 JSON；ORT 分支直接 JsonConvert.DeserializeObject 抛 JsonReaderException，
+            被 catch { return null; } 吞掉，界面只剩误导性的固定提示。
+        (4) best.onnx 是 `--dynamic` 导出，graph 输入维度为 symbolic，ORT 读到宽高 -1，
+            new Bitmap(-1, -1) 抛 GDI+「Parameter is not valid.」。
+改动  : 02Plugins\015深度学习\Plugin.YoloCls\...\YoloClsViewModel.cs
+        - 新增 [NonSerialized] _ortYolo；UseOrtBackend => !CpuSupportsAvx2，
+          按后端分支加载、推理、提示；HostInfo 追加「推理后端=ONNX Runtime / OpenVINO」。
+        - result == null 时优先显示 _ortYolo.LastError，直接给出真实异常原因。
+        01Main\VM.Start\App.config
+        - 23 个系统程序集 bindingRedirect 降为 4.0.0.0；RuntimeInformation 单独重定向
+          4.0.1.0 并随包携带 DLL 到 00Exe\ 与 00Exe\Plugins\ 两处；
+          第三方包保持原版本（System.CodeDom 7.0.0.0 等，勿批量降级）。
+        03ThirdPartyDll\YoloOnnx\Yolo.cs
+        - 新增 LastError 记录「阶段 + 异常类型 + Message」；标签解析改用 ParseLabelNames
+          容错；标签取值 TryGetValue；新增 TryGetInputSize()，动态维度用 imgsz 兜底；
+          obb / detect / classify / segment 四个推理方法统一使用。
+        03ThirdPartyDll\YoloOnnx\Yolo-OpenVINO.cs
+        - TryParseImgsz() 由 private 改 public，供 ORT 分支复用。
+验证  : 各轮 build_nogui.cmd RC=0、0 错误；YoloOnnx.dll 71,680 字节（含
+        「无法确定模型输入尺寸」）、Plugin.YoloCls.dll（含「ONNX Runtime 推理失败」）；
+        交付包解压校验通过。
+验收  : [已通过] 低配置主机可正常加载模型并完成 YOLO 检测，不再闪退、不再弹依赖缺失框。
+
+================================================================================
+13  【相机设置】切换相机后「停止采集」按钮不复位    2026-11-12
+================================================================================
+现象  : 选中相机 A 点「连续采集」，按钮变红「停止采集」；切到相机 B 后按钮
+        仍是红色的「停止采集」，不会变回「连续采集」。
+根因  : 按钮绑的是全局唯一的 Timer_ContinuousAcq.Enabled，切换选中项只发属性通知、
+        没有停表。更严重的是定时器回调直接用 SelectedCameraModel.CaptureImage()，
+        切换后残留 Tick 会立刻改采新选中的相机（可能未连接/未配触发模式）。
+改动  : 01Main\VM.Start\ViewModels\CameraSetViewModel.cs
+        - 新增 _continuousCamera 锁定启动时那台相机，回调只采这一台。
+        - 新增 StopContinuousAcq()（停表 + 通知 IsTimerRunning 刷新按钮，幂等）；
+          选中相机真正变化时调用；IsTimerRunning 加 Timer 空值保护。
+        01Main\VM.Start\Views\CameraSetView.xaml.cs
+        - OnClosing 改走 StopContinuousAcq()，关窗后按钮状态同步复位。
+行为  : 切换相机会自动停止上一台的连续采集（既复位按钮，也避免定时器串台）。
+验证  : 编译 0 错误；15:15:46 启动成功，随后相机连接成功、配方切换流程执行、
+        解决方案保存成功（反序列化设置选中相机时未抛异常）。
+验收  : [已通过] A 连续采集 -> 点选 B，按钮应变回蓝色「连续采集」且 A 停止；
+        再对 B 点连续采集应正常采 B 的图。
+
+================================================================================
+14  【采集图像】支持读取 JPEG 图像（jpg/jpeg/jfif）    2026-11-24
+================================================================================
+现象  : 【采集图像】文件目录模式已能列出 .jpg 文件（见用户截图，20 张 jpg 全部勾选），
+        但运行流程时图像读不出/不刷新。
+根因  : 文件目录模式运行时用 new Bitmap(path) + ImageTool.BitmapToHObject 读图，
+        ImageTool 只支持 24bppRgb / 8bppIndexed / 32bppArgb 三种像素格式；
+        部分 JPEG 解码结果是 32bppRgb / 32bppPArgb 等格式，直接抛 NotSupportedException
+        （外层 catch 吞掉后模块判 NG）。另外目录枚举条件里 .jpg 重复写了两次，
+        漏掉 .jpeg 与大写 .JPG；「指定图像」的 OpenFileDialog 滤镜分号后带空格，
+        影响多模式匹配。
+改动  : 02Plugins\001图像处理\Plugin.GrabImage\...\GrabImageViewModel.cs
+        - 新增 ReadImageFile(path)：优先 HOperatorSet.ReadImage（Halcon 原生支持
+          jpg/jpeg/bmp/png/tif），失败再用 GDI+ 兜底；兜底时把非 24bpp/8bpp/32bppArgb
+          的像素格式先归一化（32bppRgb/PArgb -> 32bppArgb，其余 -> 24bppRgb），
+          再交 ImageTool.BitmapToHObject，避免"列表有图但读不出"。
+        - 文件目录模式三处读取（ExeModule 运行、选目录后预览、双击列表切换）
+          统一改走 ReadImageFile；读取失败统一记录日志。
+        - 目录枚举扩展名改为大小写不敏感，含 .jpg/.jpeg/.jfif/.bmp/.png/.gif/.tif/.tiff 等。
+        - OpenFileDialog 滤镜清理为无空格分号的图像滤镜，明确含 jpg/jpeg/jfif。
+验证  : 新建 NEW\build_img.cmd（ASCII + CRLF；用 02Plugins\001* 通配避开中文路径），
+        RC1=0 RC2=0、0 错误；Plugin.GrabImage.dll 11-24 15:42 更新到 00Exe\Plugins\。
+        运行目录根目录本就没有该插件 DLL，不存在旧版抢先加载问题。
+验收  : [已通过] 用户 11-24 15:55 确认图像部分优化验证成功：文件目录模式下 jpg 图
+        可正常读取、流程图像正常刷新；双击列表切换同样生效。
+
+================================================================================
+15  【存储图像】支持保存 JPG 文件    2026-11-24
+================================================================================
+现象  : 【存储图像】模块图像格式只有 bmp / jpeg / png / tiff，无法直接保存 .jpg 文件。
+根因  : 格式列表 ImageStytleList 没有 jpg；且 Halcon 的 WriteImage / DumpWindow
+        只认格式名 "jpeg"，不认 "jpg"，所以不能简单把 "jpg" 塞进列表直接用。
+        另外相机若输出 uint2/int4 等非 byte 图像，写 JPEG 会报错。
+改动  : 02Plugins\001图像处理\Plugin.SaveImage\...\SaveImageViewModel.cs
+        - ImageStytleList 末尾追加 "jpg"（原有 bmp/jpeg/png/tiff 及索引不变，
+          老方案已保存的 SelectedIndex 不受影响）。
+        - 新增 GetHalconFormat(ext)：jpg / jpeg 一律映射为 Halcon 格式名 "jpeg"；
+          WriteImage 与 DumpWindow 均使用映射后的格式名，文件名仍用 .jpg 扩展名。
+        - 写 JPEG 前检查图像类型，非 byte 则先 ConvertImageType(..., "byte")，
+          避免 16 位/整型相机图像保存 jpg 失败；临时图像用后 Dispose。
+验证  : build_img.cmd RC1=0 RC2=0、0 错误；Plugin.SaveImage.dll 11-24 15:42 更新到
+        00Exe\Plugins\；UTF-16 校验确认 "jpg" 新字符串已编入 DLL。
+验收  : [已通过] 用户 11-24 15:55 确认图像部分优化验证成功：格式选 jpg 后流程执行
+        正常保存 .jpg 文件。
+
+================================================================================
+16  【方案列表】保存列宽    2026-11-18
+================================================================================
+现象  : 【方案列表】项目列表的【序号】【名称】【路径】【注释】列宽写死在 XAML
+        （auto / 100 / * / 200），调整后关闭窗口即恢复默认。
+改动  : 01Main\VM.Start\PersistentData\SystemConfig.cs
+        新增 SolutionListColumnWidths（string，按列顺序用 | 分隔，* 与 auto 原样保存），
+        随 ConfigFile\SystemConfig.json 持久化，不新增文件。
+        01Main\VM.Start\Views\SolutionList\SolutionListView.xaml / .xaml.cs
+        - 保存按钮加 Click="btnConfirm_Click"；WPF 的 Click 先于 Command 执行，
+          列宽先写进 SystemConfig，随后 ConfirmCommand 一次存盘，仍只有一次"保存成功"。
+        - Loaded 时用 DataGridLengthConverter 逐列还原，单列解析失败保留 XAML 默认值。
+        - 按用户要求：**只在点【保存】时写盘，关闭窗口不记录列宽**。
+        注意列宽须用 column.Width（DataGridLength）而非 ActualWidth 还原，
+        否则 * 列会退化成固定像素。
+验证  : build_nogui.cmd RC1=0/RC2=0、0 错误；VM.Start.exe 11:32 更新。
+        新字段会在首次点【保存】后写入 SystemConfig.json，之前没有该字段属正常。
+验收  : [已通过] 拖动列宽 -> 点【保存】-> 关掉重开，宽度保持；重启软件仍保持。
+
+================================================================================
+17  【通讯设置】通讯掉线后开关状态不刷新，重新打开通讯设置界面才刷新    2026-11-30
+================================================================================
+现象  : 【通讯设置】→ 总线通讯里 ModbusTCP 掉线（拔网线 / PLC 断电 / 对端关闭）
+        后，「连接/断开」开关仍停在 On，关掉设置窗口重新打开才变 Off；
+        自由通讯页的「连接/断开」开关同样如此。反过来，手动打开开关但连接失败时，
+        开关也会停在 On 不动，看不出其实没连上。
+        进一步复现：直接拔掉网线时开关怎么都不变、关掉窗口重开也不变；
+        而此时点开关或点【发送】，整个窗口「未响应」卡住。
+        另外主界面右侧【设备状态】面板也不跟着变：通讯设置里已经显示断开，
+        主界面那个 ModbusTCP 图标还是绿的，要等别的事件顶一下才会变。
+根因  : 五层原因叠加，缺任意一层都修不干净：
+
+        (1) 拔网线时状态值根本没变 —— 这才是「重开窗口也不刷新」的真正原因。
+            TCP 收发线程阻塞在 socket.Receive 上等数据。网线被拔掉时对端不会发
+            FIN/RST（对端根本没收到任何断开信号），本机内核也不会主动报错，
+            Receive 就一直阻塞；Windows 默认 keepalive 要空闲 2 小时才开始探测，
+            等于没有。于是 IsConnected 永远停在 true，界面怎么刷都读不到断开。
+            核对代码：DMTcpClient 从未设置过 KeepAlive，也没有任何发送/接收超时。
+
+        (2) 状态值变了也没有通知界面。
+            总线通讯：CommunaBase.IsConnected 原是普通自动属性（protected set），
+            类也没实现 INotifyPropertyChanged。掉线判定发生在后台读写线程
+            （VmModbusTcp.Read / Write → BulkReadRenderResult 置 false），
+            值改了但无 PropertyChanged，WPF 绑定不重读。
+            自由通讯：ECommunacation.IsConnected / IsHasObjectConnected 的 setter
+            只赋值、不发通知；IsHasObjectConnected 还是计数型（m_ObjectConnectedCount
+            增减），只有跨过 0 时布尔结果才真正变化，更要按结果变化发通知。
+            重开窗口之所以（以前）能刷新，是 CommunicationSetView.Loaded →
+            Onload() 里 RaisePropertyChanged("") 强刷了一次。
+            另外开关是 IsOn="{Binding IsConnected,Mode=OneWay}"：连接失败时属性值
+            没有变化 → 没有通知 → 开关停在用户点下去的位置，看起来像没响应。
+
+        (3) 界面未响应 —— 与掉线检测互为因果。
+            DMTcpClient.StopConnection 里调用 Tcpthread.Abort()。收发线程此刻正
+            阻塞在 socket.Receive 上，Thread.Abort 要等阻塞调用返回才真正生效；
+            拔网线时 Receive 永不返回 → Abort 永久卡住。而 StopConnection 正是
+            「连接/断开」开关在 UI 线程上同步调用的，一点就整个界面卡死。
+            叠加因素一：ECommunacation.SendStr 与接收回调、StopRecStrSignal 全部
+            共用同一个 lock(this)。拔网线后 Send 在发送缓冲区满时会长时间阻塞
+            （无 SendTimeout，旧代码 Socket.Select 等 1 秒后仍可能阻塞在 Send 上），
+            一直持锁 → UI 线程调 DisConnect 就卡在锁上。
+            叠加因素二：DMTcpServer.Stop() 先 Abort 线程再 Close 监听套接字，
+            顺序反了，Accept 阻塞时同样卡住。
+
+        (4) 总线通讯（ModbusTCP / 三菱 MC）另有四个独立问题：
+            · 读失败被当成成功：VmModbusTcp.Read 读到空数组时走 else 分支执行
+              IsConnected = true，把刚判定出来的掉线又改回「已连接」，
+              所以总线通讯页即使设备离线也一直显示 On。
+            · 完全没有主动探测：只有流程里读写失败才会置 false，不跑流程时
+              拔网线 / PLC 断电，状态永远不变。
+            · 连接没有设置超时：VmModbusTcp.Connect 未设 ConnectTimeOut /
+              ReceiveTimeOut，用的是库默认 5 秒；而打开方案、切方案时
+              Solution.LoadCommunacation 与 EPlcManager.SetList 都是同步 Connect，
+              PLC 不在线时一次打开方案就要卡满若干个 5 秒（未响应）。
+            · 掉线后没有任何自动重连：一旦置 false，后续 Read 直接跳过，
+              只能人工点一次开关才能恢复。
+
+        (5) 主界面【设备状态】面板只在收到 HardwareChangedEvent 时才重建图标，
+            而 PLC（ModbusTCP / 三菱 MC）的 IsConnected 变化从来没发过这个事件
+            （相机、运动卡、自由通讯都是各自状态一变就发），所以 PLC 掉线、
+            重连后主界面图标永远停在绿色。面板本身也没有任何兜底刷新，
+            任何一路设备漏发事件，图标就会一直显示旧状态。
+改动  : 01Main\VM.Start\Communication\Socket\SocketKeepAlive.cs   （21，新增）
+        - 新增 Apply(socket)：连接/接入成功后统一设置
+          · KeepAlive = true，并用 SIO_KEEPALIVE_VALS 把空闲/探测间隔都压到 1000ms
+            （系统默认重试 5 次，链路真断时约 5~6 秒内 Receive 会以异常返回）；
+          · SendTimeout = 1500ms，对端不可达时 Send 不再无限阻塞；
+          · NoDelay = true。返回是否设置成功，供连接日志显示。
+        - 新增 IsPeerClosed(socket)：Poll(0,SelectRead) + Available==0 判对端 FIN。
+        01Main\VM.Start\Communication\Socket\DMTcpClient.cs
+        - 连接成功后立刻 SocketKeepAlive.Apply，新增 IsKeepAliveEnabled 属性。
+        - StopConnection 删除 Tcpthread.Abort()/Interrupt()（卡死根因），改为只
+          Close 套接字让 Receive 立刻返回、线程自行退出。
+        - 新增连接代次 _connectionGeneration：StopConnection 自增使所有旧收发线程
+          立即失效；CreateConnection 在按间隔等待重连后会校验代次，避免「刚手动
+          断开又自己连回去」「新旧两个线程抢同一个连接」。
+        - MinitorConnection 改用局部 TcpClient 引用，避免字段被置 null 后空引用；
+          主动断开时不报警、不重连。
+        - SendCommand 的 Socket.Select 超时 1000ms → 300ms，超时直接返回失败。
+        01Main\VM.Start\Communication\Socket\DMTcpServer.cs
+        - 每个 Accept 到的客户端套接字同样应用 SocketKeepAlive。
+        - Stop() 改为「先 Close 监听套接字让 Accept 立刻返回，再处理线程」，去掉
+          Abort；单个客户端 Shutdown 失败不影响其它客户端下线。
+        01Main\VM.Start\Communication\ECommunacation.cs                  （21）
+        - 新增连接健康看门狗（后台线程，1 秒一轮）：
+          · TCP 客户端：NetworkInterface.GetIsNetworkAvailable() 为假（网线拔出，
+            单网卡机器约 1 秒内检出）→ 判掉线；IsPeerClosed 为真（对端 FIN /
+            句柄已失效）→ 判掉线。
+          · 判定后 HandleConnectionLost：置 IsConnected / IsHasObjectConnected
+            为 false、记日志、关掉底层套接字让 Receive 返回，再由收发线程按 3 秒
+            间隔自动重连；网络恢复后开关会自动回到 On。
+          · 用代次控制启停：Connect 时启动、DisConnect 时停止，不会重复起线程。
+        - ConnectCommand：try/catch 包住切换动作，finally 里无条件重发
+          IsConnected / IsHasObjectConnected 通知（OneWay 绑定失败时回弹真实值）。
+        - M_DMTcpClient_OnErrorMsg：不再用 IsHasObjectConnected 当开关，收发出错
+          即置 IsConnected = false 并发通知。
+        - M_DMTcpClient_OnStateInfo 的 Disconnect 分支：无条件置 false（原来只在
+          之前「有对象连接」时才置）。
+        - SendStr 用独立 m_SendLock、接收回调用 m_RecLock，替换原来的 lock(this)，
+          断开/停止接收不再被阻塞中的发送拖住。
+        - 连接成功日志附带「TCP保活：已启用 1s/1s」，现场一眼可确认保活是否生效。
+        01Main\VM.Start\Common\Helper\NotifyPropertyBase.cs             （21）
+        - 新增 RaisePropertyChangedOnUi / RaisePropertyChangedSafe（后台线程改状态
+          统一投递到 UI 线程通知）。
+        01Main\VM.Start\Communication\PLC\1、CommunaBase\CommunaBase.cs （21）
+        - 实现 INotifyPropertyChanged，IsConnected 改为「变了才通知」。
+        - 新增链路健康看门狗（后台线程，1 秒一轮，Connect 成功后启动）：
+          · 每秒做一次链路探测（子类用真实套接字实现），失败即判掉线；
+          · 掉线后每 2 秒自动重连一次，网络不可用时不空转；
+          · DisConnect 打「手动断开」标记，看门狗不会把人手动断开的连接又连回去；
+          · 提供 AutoReconnect（默认开）、RaiseConnectedChanged()（强制重发通知，
+            治 OneWay 开关点击后不回弹）、OnDeserialized 里恢复默认值
+            （否则方案保存再打开后 AutoReconnect 会变成 false，不再自动重连）。
+        - IsConnected 发生变化时发布 HardwareChangedEvent（主界面设备状态靠它刷新）。
+        01Main\VM.Start\Communication\PLC\Impl\VmModbusTcp.cs           （21）
+        - 修掉「读失败被当成功」：原 Read 拿到空数组时走 else 分支把 IsConnected
+          置 true，掉线判定被自己覆盖；改为只认 read.IsSuccess，失败一律置 false。
+        - Connect 显式设置 ConnectTimeOut / ReceiveTimeOut（夹在 0.3~2 秒），
+          不再用库默认的 5 秒；重建前先 ConnectClose，丢掉拔过网线的旧通道。
+        - 实现 ProbeLinkAlive：网络不可用或套接字已失效即判掉线；
+          同一个 socket 只挂一次秒级保活。
+        - Read / Write 共用一把锁（惰性创建，兼容反序列化后为 null），
+          失败日志 10 秒限流，掉线时不刷屏。
+        01Main\VM.Start\Communication\PLC\Impl\VmMcNet.cs               （21）
+        - 同上：超时夹取、读写加锁、链路探测、丢旧通道、日志限流、状态判断修正。
+        01Main\VM.Start\Communication\EPlcManager.cs                    （21）
+        - SetList 的 Connect 改后台执行；Delete / DisConnectAll 同步停掉看门狗。
+        01Main\VM.Start\Services\Solution.cs                            （21）
+        - LoadCommunacation 的 PLC 连接改后台：原来打开方案时同步 Connect，
+          每个离线 PLC 卡一次超时，直接卡成未响应。
+        01Main\VM.Start\ViewModels\CommunicationSet\ProtocolCommunicationViewModel.cs（21）
+        - 连接/断开放进 try/finally 并强制重发状态通知，连接失败时开关能回弹到 Off。
+        01Main\VM.Start\Views\Dock\DeviceStateView.xaml.cs              （21）
+        - 设备状态面板加 1 秒兜底校正：只比对 Chip 颜色，不一致才改，不重建控件
+          （不闪烁、不打断双击）；只有设备数量变化才整体重建。
+        - Loaded 时主动建一次面板（原来首次显示要等某个事件触发）；
+          每类设备单独 try，某类集合在启动早期未就绪也不影响其它设备显示。
+        - 重建时登记「设备键 → 状态读取委托」，定时器直接读实时状态。
+验证  : build_nogui.cmd RC1=0 / RC2=0、0 错误，VM.Start.exe 已更新到 00Exe。
+        用已部署的 00Exe\VM.Start.exe 直接加载 ECommunacation 做端到端实测
+        （本地 TcpListener 当服务端，真实建连、真实断链）：
+        · 秒级保活设置成功：IsKeepAliveEnabled = True
+        · 服务端关闭连接 → 124ms 内 IsConnected 变 False，并发出 1 次属性通知
+        · 服务端恢复监听 → 3060ms 后自动重连成功（重连间隔 3 秒）
+        · 断开连接 → 1ms 返回（旧实现此处 Thread.Abort 会永久卡住）
+        · 断开后再次连接 → 成功（连接代次避免旧线程抢占连接）
+        · 全过程 IsConnected 属性通知 5 次，与状态实际变化次数一致
+        总线通讯（ModbusTCP）同样用已部署的 VM.Start.exe 做端到端实测
+        （本地 Modbus 从站，真实建连 / 设备离线 / 设备恢复 / 手动断开）：
+        · Connect 160ms 成功，看门狗已启动，读 D0 值正确
+        · 设备离线 → 903ms 检出并置 False（1 秒轮询周期内）
+        · 断开状态下读取 0ms 立即返回，不再阻塞
+        · 设备恢复 → 748ms 自动重连成功，重连后可正常读
+        · 手动断开 1ms 返回，4 秒后仍为 False（不会被自动连回）
+        · 连不可达 IP 2074ms 返回（超时被截断；旧实现为库默认 5 秒）
+        · 方案序列化往返后读写正常、AutoReconnect 仍为 True
+        主界面设备状态刷新（订阅 HardwareChangedEvent 计数实测）：
+        · 连接成功 → 第 1 次，掉线 → 第 2 次，自动重连 → 第 3 次，
+          手动断开 → 第 4 次，与状态实际变化次数完全一致
+验收  : [已通过] 保持通讯设置窗口打开，拔掉网线：
+        · 约 1~6 秒内「连接/断开」开关自动变 Off（单网卡机器拔线约 1 秒）
+        · 此时点开关、点【发送】都不再卡死，窗口保持可操作
+        · 关掉窗口重新打开，开关同样是 Off
+        · 插回网线后 3 秒左右自动重连，开关自动变回 On
+        · 日志里连接成功那行带「TCP保活：已启用 1s/1s」；若显示「未启用」，
+          说明该系统不支持 SIO_KEEPALIVE_VALS，掉线识别会退化为网络状态轮询，
+          多网卡机器上可能需要更久才能发现。
+        · 总线通讯页同理：打开【通讯设置】→ 总线通讯，拔掉 PLC 网线或关掉 PLC，
+          约 1~2 秒内该路开关自动变 Off；此时点开关、改参数都不卡；
+          设备恢复后约 2~4 秒自动连回 On，日志出现「连接已断开…正在尝试自动重连」。
+        · 主界面右侧【设备状态】：PLC 掉线约 1~2 秒内图标由绿变红，恢复后自动变绿；
+          即使某一路事件漏发，最多 1 秒也会自动校正过来。
+
+================================================================================
+18  【主机配方】输入非法字符或空格后保存，下次打开报 FormatException    2026-12-01
+================================================================================
+现象  : 【主机配方】模块的坐标、角度、间距、料号等输入框里，如果填了带空格的
+        数字（如 "1 2"）、汉字、全角数字或字母，点保存可以存进配方；
+        下次打开这个模块直接弹「程序异常」，异常为
+        FormatException: Input string was not in a correct format，
+        堆栈停在 PlcFormulaViewModel.SetPLCWriteText -> Loaded。
+        窗口根本打不开，也就没法再回去把那个值改掉，只能恢复备份或手工改配方。
+根因  : 这些字段在界面上是普通字符串输入框，没有任何输入限制，
+        而 ViewModel 里有 132 处 double.Parse(字段) 把它们换算成 PLC 数值
+        （×10000 / ×100000 等倍率）。double.Parse 遇到中间空格、汉字、
+        全角数字、多个小数点、中间位置的负号都会抛 FormatException。
+        这个换算在 Loaded 里就会跑（读 Excel 规格号后预填 PLC 数据），
+        所以脏数据一存进配方，下次打开窗口必定崩。
+改动  : 02Plugins\013测试工具\Plugin.PlcFormula\ViewModels\PlcFormulaViewModel.cs
+        - 新增 ToDouble(string)：内部 double.TryParse 兜底，先按当前区域、
+          再按固定区域性各试一次，仍解析不出来按 0 处理，绝不抛异常。
+          132 处 double.Parse(...) 全部替换为 ToDouble(...)。
+        - 效果：历史配方里已有的脏数据也能正常打开窗口，值按 0 显示，
+          用户自己改回来即可，不用再恢复备份。
+        02Plugins\013测试工具\Plugin.PlcFormula\Views\PlcFormulaView.xaml.cs
+        - 在窗口上挂 PreviewTextInput / PreviewKeyDown / DataObject.Pasting
+          三个路由事件，覆盖窗口内全部 47 个输入框（不改 XAML，逐个加太散）：
+          数字字段（41 个，名单见 NumericFields）只接收 0-9、一个小数点，
+          且负号只能在最前面；其它字段不允许空格。
+          粘贴时按同样规则清洗，全是非法字符则直接不粘。
+        - TextBox_TextChanged 做最后兜底清洗（防拖放文本、程序赋值漏进来）。
+验证  : · build_plcformula.cmd RC1=0、0 错误；Plugin.PlcFormula.dll
+          12-01 09:31 部署。
+        · 解析兜底（29 项全部通过）：
+          "12" / " 12 " / "12.5" / "-45.6" 正常解析；
+          "1 2"、abc、空串、null、"   "、"1.2.3"、全角 "１２３"、
+          "12-3"、"12个" 一律返回 0，不抛异常；"\t12" 去空白后为 12。
+        · 输入拦截（16 项全部通过，走真实的 PreviewTextInput 处理器）：
+          数字框里空格 / 汉字 / 全角数字 / 字母 / 第二个小数点 /
+          非首位负号 全部拦下；数字、第一个小数点、首位负号 正常放行；
+          文本框（元器件名称）中文可以输入，空格拦下。
+        · 脏数据端到端（真实 ViewModel + 真实 SetPLCWriteText）：
+          把列数设成 " 12 "、列间距 "1 2"、角度 "abc"、X "１２３"、
+          Y "45.5"、X 空串、Y "-45.6" 后调用，方法完整执行、不抛异常；
+          结果分别为 12 / 0 / 0 / 0 / 455000 / 0 / -456000，倍率换算正确。
+          对照：旧代码 double.Parse 对 "1 2"、"abc"、全角数字均抛
+          FormatException，与现场截图一致。
+验收  : [已通过] 在【主机配方】任一数字框里尝试输入空格、汉字、全角数字、字母，
+          都打不进去；连续输入两个小数点会被拦；负数只能输在最前面。
+        · 把某数字框改成非法值后保存 -> 关闭 -> 重新打开，模块窗口能正常
+          打开，不再弹 FormatException，非法值显示为 0。
+        · 原有正常值（含负坐标、带小数的角度）保存重开后数值不变。
+说明  : 数字字段名单在 PlcFormulaView.xaml.cs 的 NumericFields 里，
+        新增数值字段时要把属性名加进去，否则那个框不受输入限制
+        （但仍受 ToDouble 兜底保护，不会崩，只会按 0 处理）。
+
+================================================================================
+19  流程栏内点击/拖拽空白处或滚动条，会打开/移动之前选中的算法模块    2026-11-27
+================================================================================
+现象  : 流程栏（TreeView）里，在列表空白处按下鼠标再拖动，会把上一次选中的
+        算法模块拖到别的分类里；双击空白处或滚动条会重新打开上一次的模块窗口。
+        原本只想滚动一下或点空白处取消选中，结果却改动了之前选中的模块。
+根因  : 两处都直接沿用了「上一次选中的节点」，没有以本次鼠标命中的行为准：
+        (1) moduleTree_PreviewMouseLeftButtonDown 里 hit test 拿不到 TreeViewItem
+            （点在空白处 / 滚动条）时没有提前返回，SelectedNode 仍是旧节点，
+            继续往下判断「距右边 > 80」后把 m_DragMoveFlag 置 true，鼠标一移动
+            （>10px）就对旧模块执行 DoDragDrop。
+        (2) moduleTree_PreviewMouseDoubleClick 用 moduleTree.SelectedItem 打开模块，
+            双击空白处时 SelectedItem 仍是旧节点 → 等于重开上一次的模块。
+        另有一个前提：TreeViewItem 自身没有背景，点在行内非文字区域（行尾空白）
+        会穿透命中 TreeView 内部 Grid，FindVisualParent<TreeViewItem> 返回 null，
+        所以不能简单「拿不到节点就 return」，否则会出现「点行尾拖不动」。
+改动  : 01Main\VM.Start\Views\Dock\ProcessView.xaml.cs
+        - 新增 GetTreeViewItemAt(pt)：先 HitTest，命中滚动条直接返回 null（只滚动）；
+          命中节点直接用；都不行时按行矩形做几何回退 FindItemByPoint（递归取最深
+          一层），行尾空白仍能取到该行，列表空白区返回 null。
+        - 新增 IsOnScrollBar()：命中元素本身或其父链上有 ScrollBar 即视为滚动操作。
+        - PreviewMouseLeftButtonDown：首行复位 m_DragMoveFlag；拿不到行就 return，
+          不再沿用旧 SelectedNode。
+        - PreviewMouseDoubleClick：同样先取命中行，取不到就不打开；取到时以双击的
+          那一行为准（原来用 SelectedItem，可能与双击行不一致）。
+        - MouseMove：启动拖拽前再校验 SelectedNode / m_DragModuleName 非空。
+        新增 NEW\build_main.cmd（只编 VM.Start，/m:1 单进程，日志 build_main_log.txt）
+验证  : 用临时 WPF 程序 + 真实 TreeView、真实 HitTest 实测（8 行带滚动条 /
+        3 行带大片空白两种布局）：
+        · 行文字 → 取到该行；行尾空白 → 取到该行（旧逻辑为 null，会误拖旧节点）；
+        · 列表空白区（中部 / 底部）→ null，不拖、不打开模块；
+        · 垂直滚动条命中 Rectangle 且父链有 ScrollBar → null，只滚动。
+        编译 RC1=0、0 错误；00Exe 文件数 711。
+验收  : [已通过] 流程栏点/拖空白处、拖滚动条不再移动或打开之前选中的模块；
+        点行尾空白仍能正常选中并拖动该行。
+
+================================================================================
+20  涂抹模式内无法输入数字（Dispatcher Input 队列饿死）    2026-11-18
+================================================================================
+现象  : 选择【绘制涂抹】【擦除涂抹】时数字框无法输入，切回【正常显示】就能输入
+        —— 说明不是焦点归属，而是涂抹模式一直占着 UI 线程。
+根因  : DrawOrWipe 的阻塞 while 循环里只调用 WinForms 的 Application.DoEvents()：
+        它能分派 Win32 消息，所以鼠标、单选框都正常；但 WPF 的文本输入
+        TextComposition 排在 Dispatcher 的 Input 优先级队列里，这个阻塞循环
+        从不清 Dispatcher 队列，于是输入框"有光标、按键没反应"。
+改动  : WpfFocusHelper.DoEvents() 改用 WPF 自己的嵌套消息循环：
+        DispatcherFrame + Dispatcher.PushFrame(frame)，退出操作挂 DispatcherPriority.Background；
+        既分派 Halcon 需要的 Win32 消息，也把 Input 优先级的文本输入处理掉。
+        （Application.DoEvents() 只能分派 Win32 消息，处理不到 Input 优先级）。
+        6 处涂抹循环的 Application.DoEvents() 全部替换为 WpfFocusHelper.DoEvents()。
+验证  : build_nogui.cmd RC1=0/RC2=0；build_paint.cmd 5 插件 RC=0，0 错误；
+        VM.Start.exe 与 5 个插件 DLL 均已更新到 10:32~10:33。
+验收  : [已通过] 进入涂抹模式后直接点数字框输入；正常显示模式仍正常。
+        若仍不行，预案：把阻塞 while 改为 DispatcherTimer（30ms 轮询，右键结束），
+        彻底不占 UI 线程。
+
+================================================================================
+21  【边缘扫描】增加绘制引脚排序功能（手动排序 + 自动填优先级/容差）    2026-11-30
+================================================================================
+现象  : 【边缘扫描】的引脚顺序靠【结果排序】里手工试「优先级 1 / 优先级 2」和
+        容差：引脚阵列是横排还是竖排、从哪个角起、行内与跨行怎么分，全靠试。
+        容差填小了同一行被拆成多行，填大了相邻两行被并成一组，现场很难一次
+        调对，换一种排料方向就要重调一遍。
+需求  : 增加次级弹窗，在图像上按产线实际顺序手动绘制引脚顺序，由算法自动
+        设置 XY 优先级与容差（容差取「二分之一的引脚像素间距」）。
+改动  : 02Plugins\002检测识别\Plugin.ScanEdge
+        · Views\PinOrderDrawView.xaml / .xaml.cs（新增）：【绘制排序】次级弹窗。
+          左侧显示当前图像，左键依次点击引脚（红点 + 黄色序号 + 绿色连线表示
+          绘制先后），右键撤销上一点；右侧实时显示推算结果；底部
+          【撤销上一点】【清空重画】【取消】【确定】。
+          交互细节：窗口里不挂右键菜单（加载时直接摘掉，不用 DrawModel 关，
+          否则会连缩放一起锁死）；加点放在鼠标松开时判定，位移超过 5 像素
+          算拖动图像、不留点，只有单击才加点；滚轮缩放与左键拖拽平移保留。
+        · Model\PinOrderSolver.cs（新增）：由绘制点反算排序参数。
+          (1) 引脚像素间距 = 每个点到最近邻点距离的中位数（个别点画偏不影响）。
+          (2) 每个轴把坐标按「间距 / 2」聚成层，轴容差 = 二分之一相邻层间距；
+              该轴只有一层时退化为二分之一的引脚间距。
+          (3) 枚举 8 种候选（主轴 × 两个方向，平手时按「行优先 / 升序」取），
+              用生产用的 SortHelper 对绘制点排序，取与绘制顺序一致度最高的
+              一组。算出来的规则与运行时排序行为完全一致，不会「算一套跑一套」。
+        · Views\ScanEdgeView.xaml：【结果排序】页新增【绘制排序】按钮和一行说明。
+        · ViewModels\ScanEdgeViewModel.cs：新增 DrawSortCommand（取当前显示图像
+          弹窗，确定后回写 SortModels，并立即按新规则重排已有结果、写日志）；
+          新增 ShowPinIndex()，在图像上按排序结果标出红色序号（每次重画前先摘掉
+          本模块上一轮的序号，避免越叠越多、配方文件越存越大）。
+        · Model\ValueLimit.cs：SortModel 的字段形状保持不变（该模型随方案一起
+          序列化，字段名就是数据契约，改了现场已有配方的排序参数会读不回来）；
+          界面刷新改为整体替换 SortModels 集合元素，下拉框与容差框照样立即更新。
+        · 03ThirdPartyDll\VM.Halcon\Config\HRoi.cs：给 HText 补上坐标约定说明
+          （第 7/8 个参数实际是 (X, Y)，不是 (row, col)），避免后续再踩。
+        · 序号标注位置修正：HText 的坐标经 ShowTool.SetMsg 显示时，内部按
+          「第 1 个坐标当列、第 2 个坐标当行」换算，原实现按 (row, col) 传，
+          行列颠倒，序号被甩到画面下方、与引脚完全对不上（第 1 版实测：2×2
+          四个点的序号全部落在引脚左下方一条斜带上，最末一个甚至跑到图像外）。
+          现统一改为 (col, row) 传，主界面序号与【绘制排序】弹窗里的黄色序号
+          同步修正。
+验证  : · build_scanedge.cmd RC1=0、0 错误；Plugin.ScanEdge.dll 13:36 部署。
+        · 序号坐标实测（离屏 buffer 窗口，直接调框架 ShowTool.SetMsg，dump 窗口
+          像素后量文字实际落点）：两个基准块分别位于 (60,80) 与 (220,320)，
+          按 (col, row) 传时文字落在 (66,80)、(226,321)，差 6px（字号 20 的字顶
+          到基线偏移），与基准块贴合；按旧写法 (row, col) 传时分别落在 (86,60)
+          与窗口外 (0,0)，复现了现场的错位现象。
+        · 算法端到端（已部署 DLL + 生产 SortHelper 回代校验，10 组全部通过）：
+          2×2 行优先 → 优先级1 Y ASC 容差 120、优先级2 X ASC 容差 130（与现场
+          截图同一组数值）；左下起 → Y DESC；列优先 → X 优先；右上起 → X DESC；
+          单行 / 单列、带 ±4px 噪声的 4×6、非方形阵列（列距 60 行距 200）均正确；
+          每组都验证了「按解出的规则排序能还原绘制顺序」；
+          30×30 = 900 引脚求解 47ms；点数不足 2 个时给出明确提示。
+        · 弹窗冒烟（真实 WPF + Halcon）：创建成功、Halcon 控件正常挂载、注入
+          4 点后实时算出 Y ASC 145 / X ASC 160 / 间距≈290px（点间距 320×290，
+          正好各取一半）、重绘无异常、关闭后弹窗资源正常释放。
+        · 弹窗交互冒烟（真实窗口 + 反射触发鼠标事件）：右键菜单为空；
+          两个方向的左键拖动（位移 160×100、-170×150）后已绘制点数仍为 0；
+          空列表下右键撤销不抛异常；关闭后 Halcon 控件已释放。
+验收  : [已通过] 边缘扫描点【绘制排序】，在弹窗里按产线顺序点一遍引脚（右键可撤销），
+          点【确定】后【结果排序】的优先级与容差自动填好，无需手工试。
+        · 点【执行】，【结果输出】表与图像上的红色序号都与产线顺序一致，且每个
+          序号都压在自己那颗引脚上（不偏移、不跑到画面外）；
+          换一种排料方向（竖排 / 从右下起）重画一次，顺序应随之改变。
+        · 弹窗里按住左键拖动图像、滚动滚轮缩放，都不会多出绘制点；
+          右键只撤销上一点，不弹任何菜单。
+        · 容差为二分之一引脚像素间距：同一行的引脚不会被拆开，相邻两行
+          不会被并成一行。
+
+================================================================================
+22  【变量定义】/【变量设置】/【表达式计算】窗口可缩放    2026-12-01
+================================================================================
+现象  : 模块参数窗口（变量定义、变量设置、表达式计算、延时、条件判断等）
+        大小固定，鼠标移到窗口四角或四边，指针不变成双向箭头，按住拖动也
+        改不了大小；列多的表格只好左右滚动，图多的时候又嫌窗口太小。
+根因  : 三层原因叠加，只改其中一层都没用。
+        1) 这些窗口的 XAML 里写死了 ResizeMode="NoResize"（共 22 个窗口，
+           分布在 19 个插件里），从属性上就不允许改大小。
+        2) 光把 ResizeMode 改成 CanResize 也不生效。这些窗口都是
+           MetroWindow 的无边框样式（WindowStyle=None），没有 WindowChrome，
+           窗口的非客户区被整体重画，Windows 收到的 WM_NCHITTEST 结果
+           全部是 HTCLIENT。系统认为鼠标始终在"客户区"里，自然不会给出
+           缩放用的双向箭头，也不会进入缩放流程。
+           实测：在 900×600 的窗口右下角 (-3,-3) 处发 WM_NCHITTEST，
+           改之前返回 HTCLIENT(1)。
+        3) 模块窗口基类 ModuleViewBase 的构造函数里把窗口设成
+           WindowState.Maximized，打开即最大化。最大化状态下 Windows 本身
+           就不允许拖边框缩放（这是系统行为，所有软件都一样），
+           需要先双击标题栏还原成普通窗口。
+改动  : 19 个插件的 22 个窗口 XAML：ResizeMode="NoResize"
+        -> ResizeMode="CanResizeWithGrip"（与已有的【C#脚本】窗口一致）。
+        新增 01Main\VM.Start\Common\Helper\WindowResizeHelper.cs：
+        - EnableEdgeResize(Window)：挂 HwndSource 消息钩子，在 WM_NCHITTEST
+          里判断鼠标是否落在窗口边缘 6 DIP 内（含四角），是则返回标准的
+          HTLEFT / HTTOPRIGHT / HTBOTTOMRIGHT 等值。窗口本身带 WS_THICKFRAME
+          样式，系统收到这些值后按常规流程缩放，并自动切换成对应方向的指针。
+        - 只在 WindowState.Normal 下生效：最大化时窗口边缘在屏幕外，缩放没有
+          意义，直接放行给系统默认处理。
+        - 用 ConditionalWeakTable 按窗口实例去重，SourceInitialized / Loaded
+          各挂一次也只生效一份；不按 HWND 记，避免窗口句柄被复用后误判。
+        - 命中计算异常一律吞掉并放行，绝不影响窗口正常消息循环。
+        01Main\VM.Start\Core\ModuleViewBase.cs / MotionViewBase.cs：
+        构造函数里调用 WindowResizeHelper.EnableEdgeResize(this)，
+        所有模块窗口自动获得该能力，后续新增模块无需重复处理。
+        02Plugins\007逻辑工具\Plugin.If\Views\ExpressionView.xaml.cs
+        02Plugins\009变量工具\Plugin.VarDefine\Views\ExpressionView.xaml.cs
+        02Plugins\009变量工具\Plugin.VarSet\Views\ExpressionView.xaml.cs
+        - 这三个【表达式计算】窗口是 MetroWindow（不走 ModuleViewBase），
+          分别在构造函数里调用同一个 EnableEdgeResize。
+        02Plugins\007逻辑工具\Plugin.LoadSolution\Plugin.LoadSolution.csproj
+        - 该工程是全项目唯一用 PackageReference 引用 HandyControl 的，
+          本机 NuGet 全局缓存里没有 HandyControl 3.4.0，restore 必失败，
+          整个工程编不出来（改动也就进不了包）。改为与其它插件一致的
+          Reference + HintPath，指向工程根 packages\HandyControl.3.4.0。
+          纯构建方式调整，不涉及运行时行为。
+验证  : · build_nogui.cmd RC1=0 RC2=0；build_uitools.cmd 19 个工程全部 OK；
+          build_expr.cmd / build_loadsolution.cmd 单编均 RC=0，0 错误。
+          VM.Start.exe 12-01 14:42 部署，19 个插件 14:31~14:43 部署，
+          Plugins 目录插件总数仍为 78 个（名单逐个核对，未增未减）。
+        · BAML 层校验：22 个窗口编译产物里 CanResizeWithGrip 共 23 处
+          （含【C#脚本】原有 1 处），NoResize 已全部消失。
+        · 命中测试（真实 ModuleViewBase 窗口 + 真实消息钩子，程序化发送
+          WM_NCHITTEST，PASS=11 FAIL=0）：
+          最大化状态 右下角 -> HTCLIENT（按预期不缩放）；
+          还原为 900×600 后：
+            左上 HTTOPLEFT / 右上 HTTOPRIGHT /
+            左下 HTBOTTOMLEFT / 右下 HTBOTTOMRIGHT；
+            上 HTTOP / 下 HTBOTTOM / 左 HTLEFT / 右 HTRIGHT；
+            窗口正中 HTCLIENT、距角 30px 处 HTCLIENT（不误判）。
+          同一窗口 GetWindowLong 查得 WS_THICKFRAME 存在，
+          即系统收到上述返回值后会真正执行窗口缩放。
+          对照：改之前同一位置全部返回 HTCLIENT。
+验收  : [已通过] 打开【变量定义】/【变量设置】/【表达式计算】等模块窗口，
+          若窗口是最大化，先双击标题栏还原成普通窗口；
+          鼠标移到四角应变成斜向双箭头、移到四边变成水平/垂直双箭头，
+          按住拖动可以把窗口拉大拉小，窗口里的表格、列表随之拉伸。
+        · 拖动过程中表格列宽、底部按钮位置不错乱；关闭重开窗口恢复正常。
+        · 最大化状态下不出现异常（此时不响应拖边框属正常，双击标题栏还原即可）。
+说明  : · 最大化状态下不能拖边框是 Windows 的通用行为，不是缺陷；
+          需要缩放时双击标题栏（或用任务栏的还原）切成普通窗口即可。
+        · 面向无边框窗口的通用能力，以后新增模块窗口只要继承
+          ModuleViewBase 就自带，不需要再改 ResizeMode 或写钩子。
+        · 00Exe\Plugins 里 Plugin.DataIn / Plugin.DataOut / Plugin.test /
+          Plugin.test111 四个 DLL 在 02Plugins 下已无对应工程（历史遗留，
+          无源码），本次未改动，它们的窗口仍不可缩放。
+
+================================================================================
+23  主界面只打开画布1时触发其他画布流程，切回其他画布后软件未响应    2026-11-30
+================================================================================
+现象  : 主界面【视觉图像】只显示画布1 时，触发输出到画布2 的流程；之后在
+        画布设置或下拉框里切回显示画布2，软件立即「未响应」，只能结束进程。
+        如果画布2 之前显示过一次，就不会复现，所以现场表现为「偶发」。
+根因  : 画布控件是懒创建的（ViewDic.GetCanvas），而切换显示又依赖
+        ResetCanvasLayout()：把所有 WindowsFormsHost.Child 置 null、
+        grid.Children.Clear()，再重新 new 宿主挂上去。三条叠加：
+        (1) 只显示画布1 时画布2 从未创建，流程线程第一次取它时执行
+            new VMHWindowControl()，WinForms 控件对象连同窗口句柄都落在
+            流程线程上；UI 线程再把该控件塞进 WindowsFormsHost 需要
+            跨线程建窗口宿主，直接死锁 —— 界面永久无响应。
+        (2) 每次切换都 new 9 个 WindowsFormsHost 且从不 Dispose，
+            句柄持续泄漏。
+        (3) ViewDic.GetCanvas 里的 Dictionary 无锁，多流程线程并发首次
+            取画布时可能并发写字典。
+改动  : 01Main\VM.Start\Views\Dock\VisionView.xaml.cs
+        · VisionView 构造时（UI 线程）一次性创建画布1~9，各自挂到一个
+          常驻 WindowsFormsHost；宿主加入 grid 后永不摘下。
+        · 新增 ApplyLayout()：按画布模式只调整 Grid 行列与 Visibility，
+          不再 Child = null / grid.Children.Clear()，句柄全程有效。
+        · 下拉框只显示单个画布改用 ShowSingleCanvas()，同样是隐藏而非摘除。
+        · ViewDic.GetCanvas 加锁；字典里没有且当前不在 UI 线程时，通过
+          Application.Dispatcher.Invoke 转交 UI 线程创建，杜绝后台造控件。
+        · ViewDic.DisposeAll 改为「只清图、不 Dispose 控件」：画布是全局
+          UI 资源，跨方案复用；一旦 Dispose，下次重建可能又落到流程线程上。
+验证  : build_nogui.cmd RC1=0/RC2=0、0 错误；VM.Start.exe 11:07 部署。
+        用已部署程序做三组对照实验（WPF + WindowsFormsHost + 真实画布控件）：
+        · 复现（改前逻辑）：流程线程 new 控件 → UI 线程挂载 →
+          UI 心跳立即停止，输出停在进行挂载那一行，进程只能强杀。
+        · 改后 ViewDic：流程线程首次取画布5（内部转交 UI 创建）→
+          后台持续绘图 1718 帧 → UI 挂载返回，心跳全程正常、0 异常。
+        · 改后 VisionView 端到端：加载真实 VisionView，两个流程线程分别向
+          画布1、画布2 持续绘图，同时每 600ms 切换 One/Two/Four 共 25 次，
+          UI 全程正常、0 异常。
+        软件启动：startup_trace 末行「启动流程全部完成」，未卡启动界面。
+验收  : [待现场确认] 主界面只显示画布1，运行输出到画布2 的流程，再把显示切到画布2：
+          画面正常显示画布2 的最新图像，不卡、不闪退。
+        · 反复在 1/2/4/9 画布模式之间切换，同时运行多路流程，界面始终可操作。
+        · 切换方案（打开另一个配方）后立即运行流程，画布显示依旧正常。
+
+================================================================================
+24  主界面拖分割条（调整面板大小）时卡死；放大窗口后图像区域黑屏    2026-12-02
+================================================================================
+现象  : 主界面运行中拖拽改变【视觉图像】的显示区域大小（窗口边框、面板分隔条），
+        软件整体变灰、标题栏显示「未响应」，只能强制结束进程。现场偶发，
+        开发机长时间未复现，看不出规律。
+        另一独立现象：把软件窗口拉大 / 最大化后，主界面【视觉图像】整块变黑，
+        必须用滚轮在画面上滚一次才恢复显示。窗口不放大、只是切换页签或
+        最小化恢复，也有同样表现。
+根因  : 视图这一块有两把锁、且两条路径的获取顺序相反，交叉时会互等；UI 线程
+        一旦卡在里面就再也不处理消息，Windows 判为未响应：
+        ① VMHWindowControl 用 lock (this)（控件对象），HWndCtrl 用 ViewSyncRoot；
+           DispObj/ShowHImage 是「控件锁 -> 视图锁」，而送图/刷图路径是
+           「视图锁 -> 控件锁」，两条路径同时跑就有互等的可能；
+        ② SizeChanged 每来一次就同步进 HALCON 改 part、补画十字，此刻流程线程
+           也在同一块 HALCON 窗口上刷图，UI 线程在这里等锁/等窗口时不可中断；
+        ③ 拖拽时 SizeChanged 一秒几十次，逐次进 HALCON 会把 UI 线程占满。
+        ④ 黑屏是另一处：HALCON 窗口在控件尺寸变化（拉大 / 最大化主窗口、
+           停靠重排、切页签后重新显示）时会丢掉已经画好的内容。而
+           VMHWindowControl.Image 是自己的 hv_image 字段，**不是**
+           HWindowControl.Image —— 我们是直接用 HOperatorSet 往窗口上
+           disp 的，HALCON 控件并不知道有图可画，不会自己重绘。原来的
+           resize 处理只改 part（视图区域），不重画，于是屏幕上就是一块黑，
+           直到滚轮或下一次送图才恢复。
+改动  : 03ThirdPartyDll\VM.Halcon\VMHWindowControl.cs
+        - 新增 ViewLock，把 6 处 lock (this) 统一成 ViewSyncRoot（全工程只剩
+          一把视图锁，从结构上消除「顺序相反」的互等）。
+        - SizeChanged 只做「登记 + 120ms 防抖」，真正适配放到 DispatcherTimer；
+          连续拖拽合并成最后一次，不再逐次进 HALCON。
+        - 新增 OnVisibleChanged：从隐藏变可见（切页签、最小化恢复、停靠重排后
+          重新显示）时复用同一套「防抖 + 重放」流程。这类场景尺寸并没有变化，
+          SizeChanged 根本不触发，是黑屏的另一半来源。
+        - 适配走 TryResetWindowImageOnResize(0)：拿不到视图锁立刻放弃，UI 线程
+          绝不等待；放弃时挂 RequestResizeFit 标记并做少量重试。
+        03ThirdPartyDll\VM.Halcon\Model\HWndCtrl.cs
+        - 3 处 lock (this) 统一为 ViewSyncRoot；新增 TryEnterViewLock /
+          ExitViewLock / RequestResizeFit / ConsumeResizeFit。
+        - 关键路径登记卡死阶段（Halcon.Repaint / ResetWindow / EnsureView）。
+        03ThirdPartyDll\VM.Halcon\ViewWindow.cs
+        - 新增 TryResetWindowImageOnResize(timeout, afterFit)：整段适配在同一把锁
+          内完成；displayImage 里消费 RequestResizeFit —— UI 线程抢不到锁时，
+          由本来持锁的流程线程在下一帧补做，两边不再互等。
+        - 适配完成后在同一把锁内主动 Repaint()：重放背景图、叠加区域、ROI、
+          十字与信息条。尺寸变化后不再依赖「滚轮滚一次」才出画面。
+          重绘只按当前 part 重画，不改视图，用户手动缩放过的视图不会被顶掉。
+        03ThirdPartyDll\VM.Halcon\Diagnostics\HangWatchdog.cs（新增）
+        - UI 心跳 400ms；超过 4s 未跳动即判定卡死，把「每个线程停在哪一层调用」
+          与线程状态写进 00Exe\Log\HangDiag_yyyyMMdd.log（20s 内只写一次）。
+          现场再出现未响应，直接看这份日志即可定位，不必等复现。
+        01Main\VM.Start\App.xaml.cs
+        - 主界面显示后启动看门狗，并挂 UI 心跳（Input 优先级）。
+验证  : 编译 0 错误（RC1=0 / RC2=0）；独立验证程序确认：正常心跳 3s 不产生日志，
+        人为停止心跳 4.3s 后生成 HangDiag 日志，并正确记录阶段栈
+        「Test.Outer > Test.Inner.Hang」及其停留时长；VM.Halcon.dll 中已包含
+        Halcon.Repaint / Halcon.ResizeFit / HangDiag_ 等新增字符串。
+        黑屏用独立 WinForms 探针（真实 VMHWindowControl + 真实 HALCON 窗口，
+        dump_window 取画面灰度）验证，四步对照：
+          送图后                max=179  CONTENT
+          模拟 resize 丢内容     max=0    BLACK
+          再等 900ms            max=0    BLACK（不会自己恢复）
+          改变窗口尺寸后         max=180  CONTENT（自动恢复，未滚轮）
+验收  : [待现场确认] 循环运行中反复拖拽主界面显示区域大小、拖拽窗口边框，界面始终可响应、
+        图像不拉伸错位；若仍出现未响应，把 00Exe\Log\HangDiag_*.log 发回。
+        [待现场确认] 把主窗口拉大 / 最大化，图像区域立即重绘，不再整块黑、不需要滚轮；
+        切页签再切回、最小化还原后同样应立即有画面。
+
+================================================================================
+25  断电重启后已读到 VM 配方但不显示流程    2026-11-16
+================================================================================
+现象  : 设备反复断电重启后偶发：状态栏显示当前解决方案路径、工具栏分类正常，
+        但流程栏空白、流程总耗时 0 ms；日志只有"软件启动成功"，错误计数 0。
+根因  : OpenSolution 加载链没有容错：BinDeserialize 内部 catch 后 return null，
+        调用方未校验就把 Solution.Ins 置空，后续 UpdateTree 抛 NRE 中断；
+        Solution.Close() 的 6 个设备释放动作全裸奔，断电重启后设备状态异常时
+        任一抛异常即中断加载；ProcessView.UpdateTree 遇 CurrentProject==null
+        只做 ItemsSource=null 静默清空，所以日志错误计数仍为 0；
+        CurrentProjectID 指向 Folder 节点时 GetProjectById 返回 null；
+        SaveSolution 原用 Move(主->.bak)+Move(.tmp->主) 两步，断电卡中间会丢主文件。
+改动  : 01Main\VM.Start\Services\Solution.cs
+        - Close() 每个释放动作独立 try/catch 并加 ?. 空值保护，保证关闭流程走完不抛。
+        01Main\VM.Start\MainViewModel.cs
+        - OpenSolution 重构为"先解析、后切换"：主文件缺失先从 .bak 恢复；解析到局部变量，
+          失败不影响当前方案；IsSolutionUsable() 校验（非 null 且 ProjectList.Count>0），
+          不可用只记 Alarm + Growl.WarningGlobal 明确告警，绝不把 Solution.Ins 置空；
+          CurrentProjectID 失效或指向 Folder 时自动切到第一个非 Folder 流程并记 Warn；
+          CurrentSolution 改为解析成功后才赋值。
+        - SaveSolution 改 File.Replace(.tmp, 主文件, .bak) 原子替换。
+验证  : build_check.cmd 语法检查 0 CS 错误；11:02 正式部署 build_nogui.cmd
+        RC1=0/RC2=0、0 错误；用 UTF-16LE 核对 5 条新告警字符串均已编入 exe；
+        11:03:48 启动成功、无 startup_error.txt，11 点后无错误日志。
+验收  : [待现场确认] 现场机反复断电重启流程栏应稳定显示。应急恢复：
+        菜单【打开】重选 .vm；若提示损坏则用同目录 .vm.bak 覆盖回主文件。
+
+================================================================================
+26  设备断电重新上电后，软件自启动一直显示启动界面    2026-11-30
+================================================================================
+现象  : 设备断电重新上电后，软件由开机自启动拉起，一直停在启动界面
+        （"程序加载中，请稍等 . . ."），很久也不进入主界面，界面没有任何
+        报错提示；结束进程后从桌面手动双击启动则正常。
+        该现象发生在较早交付的另一台设备上，本机按代码链路复现并确认成因。
+根因  : 启动链路有三处硬伤，任何一处被触发都会让启动界面永不关闭：
+        (1) 关闭启动界面的语句 App.splashScreen.Close() 写在
+            MainViewModel.LoadedCommand 的**最后一句**，它前面依次是
+            RegisterHotKey 和 InitUI（加载 DockLayout.config）。
+            而 CommandBase.Execute 内部没有 try/catch，一旦前面抛异常，
+            异常直达 Dispatcher，被 App_DispatcherUnhandledException 记录后
+            e.Handled = true 静默吞掉 —— 程序没崩，但启动界面再也不会关闭，
+            现场看到的就是"一直显示启动界面"且没有任何提示。
+        (2) DockLayout.config 是 AvalonDock 运行中回写的 XML，断电或异常
+            退出时极易被写成 0 字节/半截文件；XmlLayoutSerializer.Deserialize
+            遇到坏 XML 直接抛异常，正好命中 (1)。
+        (3) FilePaths 全部基于 Directory.GetCurrentDirectory()。开机自启动
+            若由计划任务或手工建的快捷方式拉起（未设置"起始位置"），当前
+            目录会是 C:\Windows\System32 或用户目录：轻则读不到 ConfigFile
+            （配置全丢、配方不显示），重则在 System32 下建目录/写文件失败
+            抛异常，同样命中 (1)。
+改动  : 01Main\VM.Start\App.xaml.cs                                （20，主要改动）
+        - OnStartup 第一件事就把工作目录固定为 exe 所在目录，让自启动与
+          手动启动行为一致。
+        - 新增启动阶段日志 00Exe\Log\startup_trace_yyyyMMdd.log：
+          逐阶段即时写盘（不依赖 NLog 配置、不依赖 UI 线程），现场卡住时
+          看最后一行即可知道停在哪一步；异常会写入完整异常链。
+        - 新增启动看门狗：30 秒仍未完成启动，就把"当前停在哪个阶段"写入
+          日志；UI 线程若还活着则强制关闭启动界面并弹出提示（含日志路径）。
+        - OnStartup 的 catch 以及 Dispatcher/AppDomain 未捕获异常处理器中
+          都补上 CloseSplash()，启动期异常不再留下静止的启动界面。
+        01Main\VM.Start\Assets\Images\SplashScreen\SplashScreenWindow.xaml / .xaml.cs
+        - 启动界面增加阶段文字（"正在加载插件 . . ." 等）并即时刷新，
+          现场一眼能看出是"卡住"还是"正在做某一步"。
+        01Main\VM.Start\MainViewModel.cs                            （20）
+        - LoadedCommand 改为 try/catch/finally，启动界面的关闭放进 finally，
+          无论成败都会关；失败时弹窗说明卡在哪个阶段并给出日志路径，不再静默。
+        - LoadLayoutCommand / LoadDefaultLayoutCommand 加自愈：布局文件为空或
+          反序列化失败 → 备份为 .bad_yyyyMMddHHmmss → 回退 DefaultDockLayout.config
+          → 再失败则保持程序内置布局，绝不把异常抛到启动链上。
+验证  : build_main.cmd 编译 RC1=0、0 错误，VM.Start.exe 已更新到 00Exe。
+        代码链路核对：原 splashScreen.Close() 位于 RegisterHotKey/InitUI 之后
+        （异常即跳过），现已移入 finally；确认 CommandBase.Execute 无 try/catch；
+        确认 App_DispatcherUnhandledException 里 e.Handled = true 会吞掉异常。
+        三处兜底（阶段日志/看门狗/布局回退）只在异常路径生效，不改变正常启动行为。
+验收  : [待现场确认] 断电重启（或直接运行自启动快捷方式）后软件能正常进入主界面；
+        若某一步出错，会弹出「启动告警」说明出错阶段和日志路径，
+        同时 00Exe\Log\startup_trace_*.log 能看到逐阶段耗时与卡住位置。
+        现场排查：若仍停在启动界面，先看该日志最后一行停在哪一阶段。
+
+================================================================================
+27  【插件对位】引脚太多时选择[重排引脚和孔位配对]会卡死    2026-11-27
+================================================================================
+现象  : 【插件对位】模块勾选「重排引脚和孔位配对」后点【执行】，引脚数量比较多时
+        软件长时间无响应（标题栏变灰、鼠标转圈），有时要等很久才自行恢复。
+        同样的引脚数据不勾选该选项时执行正常。
+根因  : 生产代码实际调用的是 PointMapperByDistance.GetMatchedPointPairs，
+        它走的是「n! 全排列暴力枚举」：对 n 个引脚枚举 n! 种引脚-孔位配对组合，
+        每种组合做一次 2×N 矩阵 SVD + O(n) 误差累加，全程没有任何时间上限。
+        （同文件内的 PointMapperByDistanceV2 是 ICP/RANSAC 版本，生产并未调用。）
+        实测「真实引脚数」对应的排列组合数量与耗时：
+             引脚数   排列组合数 n!     旧算法耗时
+                 7         5.04e3            30ms
+                 8         4.03e4           250ms
+                 9         3.63e5          2641ms
+                10         3.63e6        约 26 秒（表现为"未响应"）
+                12         4.79e8        约 1 小时
+                20         2.43e18       约 6 万年
+                40         8.16e47       约 6.5e42 秒
+               900         6.75e2269     约 5.4e2264 秒
+        引脚一多，需要枚举的排列组合数按阶乘级膨胀，永远算不完，
+        这就是现场「未响应卡死」且不会自行恢复的直接原因。
+        另有两个叠加因素：
+        (1) 模块的【执行】按钮是 CommandBase 同步调用 ExeModule()，
+            ExeModule 整体在界面线程执行 → 算法一卡，整个软件就跟着卡死。
+        (2) 旧算法在孔位数与引脚数不一致时直接抛 ArgumentException，
+            整个模块异常退出并判 NG，现场只能看到一个红叉，看不出真实原因。
+改动  : 02Plugins\013测试工具\Plugin.DipTool\PointMapperByDistance.cs   （整体重写）
+        - 刚体变换改用 2D Kabsch 闭式解，不再走 MathNet 的矩阵分解与内存分配。
+        - 引脚数 <= 7 仍走精确全排列枚举，结果与原来完全一致。
+        - 引脚数 > 7 先用「绕各自质心极角排序 + 循环移位枚举」给出确定性的全局
+          初始对应，再做有限轮「刚体拟合 + 最近邻」精修。
+        - 全过程受硬性时间预算约束（默认 1200ms），超预算立即返回当前最优解。
+        - 引脚数上限 2000，超出直接跳过重排并给出明确提示。
+        - 孔位数与引脚数不一致时改为按较小的一侧配对并说明，不再抛异常。
+        - 新增 MatchResult，返回算法名/耗时/平均残差，便于现场判断配对质量。
+        02Plugins\013测试工具\Plugin.DipTool\ViewModels\DipToolViewModel.cs
+        - 配对改为放到后台线程执行，界面线程最多等 2500ms；超时则放弃重排、
+          保持原始顺序并在日志里说明，绝不无限期占住界面线程。
+        - 逐引脚的日志改为攒批投递（每 200 条一次），避免引脚多时往界面线程
+          投递上千次刷新。
+        - 新增「重排配对完成：算法=… 耗时=…ms 平均残差=…」日志。
+        新增 NEW\build_dip.cmd（只编 Plugin.DipTool，/m:1 单进程，日志 build_dip_log.txt）
+验证  : 用真实引脚阵列（行优先矩形阵列、0.8mm 引脚间距、旋转 + 平移 + 0.05
+        测量噪声、孔位乱序录入）对比新旧算法，新算法残差均 <= 旧全排列最优
+        残差（说明找到的是同一个最优解），按真实引脚数的耗时对比：
+          引脚数  阵列     旧算法(全排列)        新算法     新算法残差
+               4    -             52ms         2.6ms       0.01384
+               7    -             30ms         3.0ms       0.02269
+               8    -            250ms         1.9ms       0.02009
+               9    -           2641ms        0.05ms       0.02466
+              40  6x7    6.5e42 秒(算不完)      0.25ms       0.02189
+             100 10x10  7.5e152 秒(算不完)     1.03ms       0.02502
+             240 15x16  3.3e463 秒(算不完)     4.93ms       0.02507
+             384 19x21  1.6e822 秒(算不完)     8.90ms       0.02480
+             500 22x23 9.8e1128 秒(算不完)    14.81ms       0.02587
+             720 26x28 2.1e1741 秒(算不完)    24.16ms       0.02634
+             900 30x30 5.4e2264 秒(算不完)    47.62ms       0.02652
+            1024 32x32 4.3e2634 秒(算不完)    38.27ms       0.02552
+            1200 34x36 5.1e3170 秒(算不完)    58.96ms       0.02643
+        表中引脚数即器件的真实引脚数量（后一列是阵列行列数）；
+        排列组合数 n! 是旧算法内部要枚举的解的个数，两者不是同一个量。
+        小规模(引脚数<=9)时新算法残差均 <= 旧全排列最优残差，结果等价；
+        大规模时新算法残差约 0.025，与真值配对残差(0.028~0.030)同量级，
+        说明配对正确。
+        异常场景：引脚数超上限 2000 时跳过并提示；孔位数与引脚数不一致不再抛异常；
+        重复点、共线退化、空点集均正常返回，不卡死。
+        编译 RC1=0、0 错误，已部署到 00Exe\Plugins\Plugin.DipTool.dll。
+        对已部署 DLL 反射实测（真实引脚数）：40 脚 3ms、100 脚 1ms、240 脚 3ms、
+        384 脚 9ms、500 脚 20ms、720 脚 20ms、900 脚 49ms、1024 脚 64ms。
+验收  : [待现场确认] 勾选「重排引脚和孔位配对」点【执行】，引脚很多时不再出现
+        "未响应"；日志里能看到「重排配对完成：算法=… 耗时=…ms 平均残差=…」，
+        残差明显偏大说明两组点形状差异大或录入坐标有误，不是算法卡死。
+
+================================================================================
+28  【模板匹配】[防干涉]内部模板图被后续拍照污染    2026-11-18
+================================================================================
+现象  : 设备断电上电或连续生产后，【模板匹配】的【防干涉】窗口里的模板图
+        会变成后来拍的其他照片。
+根因  : 用临时 Halcon 测试程序（gen_image1_extern 指向同一外部缓冲区，再改缓冲区
+        模拟相机写下一帧）实测：new HImage(hobject) / new RImage(hobject) 只是包装、
+        **共享像素内存**；只有 CopyImage() 和 CropDomain 才是独立深拷贝。
+        - Plugin.GrabImage 输出原写 new RImage(DispImage)，注释虽写"强制拷贝"实为共享，
+          下游 DispImage 与相机缓冲区共用内存，下一帧覆盖后下游保存的模板图跟着变。
+        - ModuleBase.GetDispImage 对裸 HImage 链接也走 new RImage(hImage)，同样共享。
+        - 模板匹配 StartLearn 里 TemplateFullImage = DispImage.CopyImage() 虽然复制，
+          但复制的是当时那块已被下一帧覆盖的缓冲区；防干涉再从中裁切就显示成新照片。
+        - HobjectToHimage 内部也是 new HImage(hobject)，显示窗口同样跟着变。
+改动  : 02Plugins\001图像处理\Plugin.GrabImage\...\GrabImageViewModel.cs
+        输出改为 new RImage(DispImage.CopyImage())。
+        01Main\VM.Start\Core\ModuleBase.cs GetDispImage：裸 HImage 分支改为
+        new RImage(hImage.CopyImage())。
+        02Plugins\002检测识别\Plugin.Matching\ViewModels\MatchingViewModel.cs
+        - ShowTemp() 的 CropDomain 结果再 CopyImage() 存入 OutImage；
+        - 防干涉裁切结果再 CopyImage() 存入 CutImageDisable；
+        - 模板小窗改为 Image = new HImage(OutImage).CopyImage()；
+        - 打开防干涉前校验 TemplateFullImage，缺失提示重新学习模板。
+        Plugin.Matching1\ViewModels\Matching1ViewModel.cs 同样做模板图深拷贝与
+        模板小窗独立拷贝。
+验证  : 临时测试工程已清理；主程序与 GrabImage/Matching/Matching1 均 0 错误并部署
+        （10:53~11:01）。
+现场必须: 升级后**重新学习一次模板**并重新确认防干涉区域——旧方案里保存的模板图
+        本身可能已经是后来拍的照片，代码修复不会自动纠正旧数据。
+验收  : [待现场重新学习后确认] 重新学习后断电重启、连续生产，防干涉图应保持。
+
+================================================================================
+29  【模板匹配】按坐标范围指定前 3 个输出位（点位顺序可配）    2026-12-07
+================================================================================
+现象  : 料盘/工件排布不规则，或某个位置漏检时，模板匹配输出的 X/Y 数组顺序与
+        产线取料顺序对不上。原「结果排序」只有两条优先级（Y/X 降序、容差分水岭），
+        表达不了"这个点属于第 1 组、那个点属于第 2 组"；斜向排布、局部漏检时
+        几何分组会把顺序排错。
+根因  : ExeModule 只用 SortHelper.SortByPriorities 做全局几何排序，没有"按区域
+        归属"的能力。而输出数组顺序完全由排序结果决定 —— AddOutputParams 里
+        X/Y/MX/MY/Deg/Score 全是 _matchCoords.Select(...)，所以顺序问题只能在
+        排序层解决，不用动输出代码。
+改动  : 02Plugins\002检测识别\Plugin.Matching\Model\OutputRangeModel.cs（新增）
+        一组范围 = X/Y 起止。某方向起止相等或倒置表示该方向不限；两方向都不限
+        表示本组未启用。
+        Model\SortHelper.cs 新增 SortByRangeHeads：每个已配置的组只认领一个点 ——
+        在该组框内、且未被前面组占用的点里取原序最靠前的一个（即优先级最高），
+        其余点按原序接在后面，一个不丢。未配置的组跳过，不占输出位。
+        ViewModels\MatchingViewModel.cs 新增 EnableRangeGroup / OutputRanges，
+        在 SortByPriorities 之后、AddOutputParams 之前插一次分组。
+        Views\MatchingView.xaml「结果排序」页增加「按坐标范围指定前 3 个输出位」，
+        以及 P1/P2/P3 的 X/Y 范围输入。
+规则  : 输出第 1 位 = P1 框内优先级最高的点，第 2 位 = P2 的，第 3 位 = P3 的；
+        其余点（各组框内剩下的、以及三个框都不在内的）按原优先级顺序依次排后。
+        框重叠时按 P1→P2→P3 先后认领；某组框内没有点则该组不占位，后面的组顺延。
+        坐标为图像坐标：X = 列（水平）、Y = 行（垂直）。
+验证  : 独立测试工程 9 个用例全 PASS —— 现场 12 点实测、三组留空原序不动、
+        只配 P1、P1 框内无点跳过、框重叠、X/Y 双向圈定、单点、空集合、
+        数量守恒（12 进 12 出，无丢无重）。
+兼容  : 新字段读老配方为 0 = 三个框全空，开关默认不勾选，行为与升级前完全一致。
+现场注意: 1) 框是固定图像像素，工件每次必须停在同一位置；整体平移几十像素会框偏；
+        2) 想只圈住一个点，X 和 Y 都要填 —— Y 留 0 表示该方向不限制，同一组会
+           混进不同行的点（现场首次调试就踩过，看着像"限制没生效"）。
+验收  : [待现场确认] 勾选后填 P1/P2/P3，输出数组第 1/2/3 个值分别落在三个框内；
+        第 4 位起按原优先级排列；点的总数与勾选前一致。
+
+================================================================================
+30  【PLC读取】/【PLC写入】增加寄存器区域选择（0x / 1x / 3x / 4x）    2026-12-07
+================================================================================
+现象  : 现场有些 PLC 的数据不在保持寄存器区 —— 指示灯/IO 状态在 0x 线圈区，
+        模拟量输入在 4x 输入寄存器区。原插件固定按 3x 保持寄存器读写，
+        这些区域的数据读不到也写不进，只能绕到【PLC通讯】里自己拼地址。
+根因  : CommunaBase.Read/Write 只有「起始地址 + 变量类型」，没有区域概念；
+        VmModbusTcp 内部一律调 ModbusTcpNet.Read/Write，默认功能码 03/16，
+        即固定 3x 保持寄存器。底层库其实支持 x=4; 富地址改写功能码，
+        但插件层没有把区域参数传下去。
+改动  : 01Main\VM.Start\Communication\PLC\1、CommunaBase\CommunaType.cs
+        新增枚举 PlcRegisterArea：Coil=1 / DiscreteInput=2 / HoldingRegister=3 /
+        InputRegister=4（数值与功能码一致，0 表示未设置）。
+        01Main\VM.Start\Communication\PLC\1、CommunaBase\CommunaBase.cs
+        新增 Read/Write 的 4 参重载（多一个 PlcRegisterArea），老 3 参虚方法原样保留，
+        所有既有调用方行为不变；新增 IsAreaWritable 判定 1x/4x 只读。
+        01Main\VM.Start\Communication\PLC\Impl\VmModbusTcp.cs
+        读写拆出 ReadCore / WriteCore，按区域分派：
+          · 0x 线圈区    ：ReadCoil / Write(bool[])    功能码 01 / 15
+          · 1x 离散输入区：ReadDiscrete                功能码 02，写入直接判失败
+          · 3x 保持寄存器：原逻辑                      功能码 03 / 16（默认）
+          · 4x 输入寄存器：地址加 x=4; 前缀            功能码 04，写入直接判失败
+        位区域按「每个变量 1 位」寻址，读写结果统一转 0/1。
+        02Plugins\010文件通讯\Plugin.PLCRead\ViewModels\PLCReadViewModel.cs
+        02Plugins\010文件通讯\Plugin.PLCWrite\ViewModels\PLCWriteViewModel.cs
+        新增 RegisterArea / RegisterAreaIndex / IsBitArea；ExeModule 把区域传下去；
+        刷新地址列时位区域按 +1 步进，不再按 Int32/Float 宽度累加。
+        Views\PLCReadView.xaml / Views\PLCWriteView.xaml
+        「寄存器起始地址」下方增加区域下拉：0x线圈区 / 1x离散输入区 /
+        3x保持寄存器区 / 4x输入寄存器区。
+验证  : 主程序与两个插件编译 0 错误。独立测试工程 18 项全 PASS ——
+        "x=4;25000" 解析出功能码 04、地址 25000；"x=1;100"→01；"x=2;100"→02；
+        "s=2;x=4;25000" 站号 2 + 功能码 04；VmModbusTcp 上 4 参 Read/Write 重载
+        各 1 个、第 4 参类型为 PlcRegisterArea，老 3 参重载仍在。
+        另核实地基地址字段是 ushort（上限 65535），现场用的 25000 在范围内。
+兼容  : 区域"代码"存 int 字段而不是枚举 —— BinaryFormatter 按字段名匹配，
+        老配方没有该字段、读进来是 0，运行时按 3x 保持寄存器处理，行为与升级前一致；
+        新配方存过的方案在旧版本上也不会因为"找不到枚举类型"而整份打不开。
+现场注意: 1) 三菱 MC 协议没有区域概念，区域下拉对它不起作用，仍用原 D 区地址；
+        2) 1x 离散输入区、4x 输入寄存器区在 Modbus 标准里只读，选它们写入会
+           直接报「只读区域」，不会发报文，PLC 侧不会有任何动作；
+        3) 0x/1x 是位地址，变量类型请用 bool，表格里地址列会按 1 位递增。
+验收  : [待现场确认] 现场 PLC 分别切到 0x / 1x / 3x / 4x 各读一次，数值与 PLC
+        编程软件里监视到的一致；写 0x 线圈后 PLC 对应点位实际动作；
+        选 1x / 4x 写入时提示只读且 PLC 无异常。
+
+================================================================================
+31  【YOLO检测】结果排序改为优先级列表（优先级可配 / 结果图刷新 / 容差口径）    2026-12-07
+================================================================================
+现象  : 四条，同属一条链路：
+        ① 排序只有 9 种固定模式（行优先 / 列优先 / 蛇形等），不能像
+        【模板匹配】那样自定义「先按 Y、再按 X」的多级优先级，也没有按坐标范围
+        指定前 3 个输出位；料盘排布一变就得改代码。
+        ② 【参数设置】页参数过多，排序相关设置与检测参数、模型参数挤在一起，窗
+        口窄，右侧列被压得看不清。
+        ③ 改排序参数后结果图不刷新：编号与位置完全无关（左上角第一个框标 #40，
+        紧挨它下面的框标 #1），现场误判成「容差不对」。
+        ④ 容差口径与【模板匹配】相反：两边都填 0，模板匹配是 1px 精确比较，
+        YOLO 却是「框宽/高中位数 × 0.6」自动推算（框高 324 即 194px），同一数
+        值差两个数量级。
+根因  : ① YoloCls 的排序是写死的模式枚举，没有可编辑的优先级列表；老方案里存的
+        是 SortMode 枚举值，直接改字段语义会让老配方顺序全变。
+        ② 界面原用 TabControl 分段，而 HandyControl SkinDark 的 TabControl 模
+        板只适配左侧竖排，设 TabStripPlacement="Top" 会把页签整块裁掉（渲染出
+        来一片空白，不是样式问题，是模板里根本没有顶部页签的布局分支）。
+        ③ 预览刷新入口 RefreshRangePreview() 开头判断「未勾选按坐标范围指定输
+        出位，就还原底图并 return」。不勾范围分组时，改优先级 / 容差 / 蛇形只
+        还原旧图，从不重新排序重画 —— 而它是这三个参数改动的唯一出口。另外原图
+        在 InferenceResult.DrawReg 末尾会被 Dispose，重画时手上没有可用的底图。
+        ④ ResolveTolerance 把 0 当成「自动」，与模板匹配的 0 = 1px 冲突；且按
+        宽度 / 高度排序时自动容差取「自身尺寸 × 0.6」，而宽高本来差异就远小于
+        这个值，等于按宽高排序根本不分组。
+改动  : 02Plugins\015深度学习\Plugin.YoloCls
+        新增 Models\YoloSortItem.cs：一个优先级项 = 属性（X / Y / 左 / 上 / 宽
+        / 高 / 置信度 / 角度 / 类别）+ 升降序 + 本级容差 + 自动标记。
+        新增
+        Models\YoloPrioritySorter.cs：容差作分水岭分组、组内递归下一级，与
+        Plugin.Matching 的 SortHelper.SortByPriorities 同构，保证「推算规则」
+        与「运行时排序」是同一套实现。
+        新增 Models\SortNameConverters.cs：属性 / 方向的中文显示，方案文件里仍
+        存英文，避免改显示名影响老配方。
+        老 9 种 SortMode 懒迁移成两级优先级（如「行优先」→ Y 升序 + X 升序），
+        迁移后顺序与升级前一致；9 种模式下拉保留在【结果排序】页签顶部。
+        Views\YoloClsView.xaml：不用 TabControl，改成自绘 ToggleButton 切换
+        【参数设置】【结果排序】两块 ScrollViewer；窗口 980×720、右列 400、属
+        性下拉最小宽 96；红框内文字改白用 TextElement.Foreground 继承，不能用
+        隐式 Style，否则下拉弹出层会被一起刷白。
+        ViewModels\YoloClsViewModel.cs：新增 RenderResultBitmap()，执行出结果
+        与改参数重绘共用一套画法；RefreshRangePreview 改为始终重新排序并重画；
+        新增无框底图与上次结果缓存（重画时把副本塞回 OriginalImage，不改
+        YoloOnnx 库）；优先级列表为空时写日志「结果排序未生效」。
+        容差：填 0 统一按 1px，与模板匹配同口径；老方案的「自动」用
+        AutoTolerance 标记保留；方案加 sortSpecVersion 做一次性补标，避免上一
+        版存下的 Tolerance=0 被当成精确比较导致顺序全变。
+验证  : 三个独立测试工程全 PASS —— 优先级 14 项（9 种老模式逐个迁移一致、蛇形、
+        置信度降序、三级类别→行→列、自动容差吸抖动、显式容差、未知属性不抛、空
+        列表原样返回）；范围分组 12 项回归 PASS；容差 9 项（填 0 / X 填 0 / 宽
+        度填 0 均得 1px，填 35 得 35，老配方容差 0 仍按自动推算且顺序不变）。
+        另用真实皮肤探针（App.xaml 同序资源）量测：两个页签按钮 191×32 且可见、
+        【结果排序】面板可切换、属性下拉 9 项前景为白色。
+验收  : [待现场确认] ①【结果排序】只留「Y（中心）升序 + 本级容差 150」，点
+        【执行】，编号按行从左到右；②不重新执行，直接把容差改成 0，图上 #序号
+        应立即重排；③老方案打开后顺序与升级前一致；④两个页签都能点开、文字清晰
+        可见。
+兼容  : 新增字段均为基础类型（bool / int），老配方读不到即取默认值；新配方存过
+        后旧版本仍能打开，不会因「找不到类型」整份打不开。
+注意事项: 容差按行分组取框高的 0.3~0.6 倍（框高 322 则填 100~200），按列取框宽
+        同理；容差必须小于行距，否则相邻两行会被并成一行。
+
+================================================================================
+32  【存储图像】传入区域 / 轮廓时报 HALCON #9003（图像链接指错了变量）    2026-12-07
+================================================================================
+现象  : 存储图像模块执行报 #9003 Undefined gray values in operator
+        get_image_type。
+根因  : 传进来的 HObject 不是图像，而是 region 或 XLD。实测 get_image_type 对
+        region / XLD 都报 #9003，对空对象报 #4056 —— 所以 #9003 只有一个含义：
+        这个对象没有灰度值。原代码只判 IsInitialized()，而 region 的句柄非空、
+        IsInitialized() 照样返回 True，这道检查形同虚设，一路漏到 GetImageType
+        才炸，堆栈只指向插件内部，看不出是链接配错了。
+        02Plugins\001图像处理\Plugin.SaveImage\ViewModels\SaveImageViewModel.cs
+        新增 IsRealImage()：CountObj 为 1 且 GetObjClass 为 image 才算有效图像；
+        不满足时记一条明确日志并按 NG 返回，不再抛异常（「保存图片失败：输入不
+        是有效图像。链接[xxx] 实际对象数=1，对象类型=region」）；GetImageType
+        外包 try/catch，转成可读错误信息。
+验证  : 用 halcondotnet 直接实测各类对象：image → True；region → False
+        （region）；空对象 → False（count=0）；XLD → False（xld_cont）；null →
+        False，反射调用编译产物全部 PASS。顺带排除一个看起来很像的原因：
+        PretreatHelp.VarThreshold 里 outImage = new HImage(ho); finally {
+        ho.Dispose(); } 的写法实测安全 —— new HImage(HObject) 生成新 key，
+        Dispose 临时句柄后输出图仍完好。
+验收  : [待现场确认] 【图像链接】故意指到一个区域 / 轮廓输出，点【执行】，应给
+        出明确日志而不是 #9003 崩溃；按日志把链接改回图像输出后正常存图。
+
+================================================================================
+33  【检测值变更】读回老方案后点【执行】弹「程序异常」（空引用）    2026-12-07
+================================================================================
+现象  : 点模块【执行】直接弹「程序异常」，窗口左下角显示「耗时 0ms、状态 NG」。
+        新建模块首次执行不报，只有读回已有方案后必现。
+根因  : CurrentValue 声明为 [field: NonSerialized] public object，而
+        BinaryFormatter 反序列化不执行字段初始化器，读回方案后该字段是 null（
+        不是声明时的 0）。于是：① ExeModule 里 CurrentValue.Equals(data) 空引
+        用；② 进 catch 调 ChangeModuleRunStatus(NG)，而该方法末尾会【无条件】
+        调用 AddOutputParams()；③ AddOutputParams 里 CurrentValue.GetType() 二
+        次空引用并抛出，这次是在 catch 内抛出、无人接收，直接冒到界面。流程运
+        行走到该模块同样会抛，会导致整条流程 NG 中止。
+改动  : 02Plugins\009变量工具\Plugin.Edge\ViewModels\EdgeViewModel.cs
+        ExeModule 入口 CurrentValue 为空时兜底为 0；AddOutputParams 内先判空再
+        取类型；catch 内的 ChangeModuleRunStatus 再包一层
+        try/catch，防二次抛出冲进界面。
+验证  : 用未初始化实例（backing field 置 null，等同反序列化后的状态）反射调用
+        AddOutputParams：旧 DLL 首个异常帧为 Plugin.Edge.AddOutputParams()（与
+        现场堆栈的行号 66 / 58 / 99 完全一致）；新 DLL 已越过插件自身，进到
+        VM.Start.Core.ModuleBase.AddOutputParam()。全工程扫描确认 [field:
+        NonSerialized] public object 只有这一处、裸调 .GetType().Name 的也只有
+        这一处，无同类隐患。
+验收  : [待现场确认] 打开含该模块的老方案，直接点【执行】不再弹窗，耗时与状态
+        正常刷新；流程整体运行时不再在该模块中断。
+
+================================================================================
+34  【PLC读取】/【PLC写入】位变量永远是 FALSE（表格显示 1、变量显示 False）    2026-12-07
+================================================================================
+现象  : PLC读取里位地址（如 24060，0x 区）「结果」列显示 1，但在【检测值变更】
+        打开的变量链接窗口里显示 False；下游【如果】条件永不成立，等于整条逻辑
+        失效。
+根因  : 四步 —— ① Modbus 读线圈 / 离散输入在通讯层返回的是 int
+        1/0（VmModbusTcp.ReadCore
+        里 readBits.Content[i] ? 1 : 0）；② 插件 case VarType.Bit 把它以
+        "bool" 类型输出；③ VarModel 的 Value setter 把值转成文本 "1" 交给 Text
+        setter，而 Text 的 bool 分支只有 bool.TryParse("1")，解析失败静默得到
+        false 并覆盖真实值，不报错；④ OutputMap 里存的就是 false，变量窗口与
+        GetLinkValue 拿到的都是 false。表格「结果」列绑的是原始对象（int 1），
+        与输出变量是两条路，所以一个显示 1、一个显示 False。
+改动  : 02Plugins\010文件通讯\Plugin.PLCRead\ViewModels\PLCReadViewModel.cs 与
+        Plugin.PLCWrite\ViewModels\PLCWriteViewModel.cs：case
+        VarType.Bit 改为 AddOutputParam(..., "bool", ToBool(value.DataObj))；
+        新增 ToBool —— bool 直通，string 先按布尔文本再按数字解析，其余按
+        Convert 判断非 0，null 与异常一律 false。
+验证  : 22 项全 PASS，其中最关键的是直接反射加载交付的 DLL 调 ToBool：
+        ToBool(1)=True、ToBool(0)=False、ToBool(null)=False；再塞进 VarModel
+        得到 Value=True、Text="True"。
+验收  : [待现场确认] PLC 位为 1 时，变量链接窗口「值」列显示
+        True，下游【如果】/【检测值变更】条件成立。
+备注  : 本项是插件侧兜底；主程序第 35 项做了根部修复，两者同时生效。同类写法（
+        Plugin.FeedFormula、Plugin.PlcFormula 的 case VarType.Bit）在主程序修
+        好后一并免疫，无需再逐模块改。
+
+================================================================================
+35  bool 变量解析放宽（主程序）：非布尔值按 bool 输出时不再被静默改成 false    2026-12-07
+================================================================================
+现象  : 任何模块只要把非布尔对象（int 1/0、字符串 "1"/"0"）以 "bool" 类型输出，
+        变量值就会被静默改成 false —— 第 34 项就是它在 PLC 位上的表现。
+根因  : VM.Start\Models\VarModel.cs 的 Text setter 里，case "bool" 只有
+        bool.TryParse，解析失败即取 false。这是全局性缺陷：所有按 bool 输出的
+        模块都受影响（PLC 读写、配方读写等），不只 Modbus 位。
+改动  : 01Main\VM.Start\Models\VarModel.cs
+        新增私有 ParseBool：标准布尔文本 → 数字（非 0 为 true）→
+        ON/OFF、YES/NO；都不是才按
+        false（保持原行为）。解析成功但原文不是 True/False 时，把文本回写成
+        True/False 并再发一次属性通知 —— 变量链接窗口「值」列绑的是 Text，不回
+        写就会显示 1/0，与真实值对不上。空值路径不变（Value 为 null 时值保持
+        null），下游原有判空逻辑不受影响。
+验证  : 独立测试工程 23 项全 PASS：int / short / long / byte / double 的 1、字
+        符串 "1"/"2"/"-1" → True；0 与 "0" → False；True / true / FALSE / "
+        True " 行为不变；ON / off 正确；"abc" 与空串仍为 False 且不抛异常；
+        null 行为不变；变量链接窗口的拷贝路径与下游取值拿到的都是真 bool。主程
+        序编译 RC1=0 RC2=0，VM.Start.exe 1,994,240 字节。
+验收  : [待现场确认] 换包后 PLC 位为 1 时变量显示 True；此前会出现「输入类模块
+        给 1、变量却是 false」的其他场景一并核对一次。
+注意事项: 本项改了主程序，属跨程序集变更，各机台必须整体替换 00Exe 目录，不能
+        只拷插件 DLL。
+
+================================================================================
+36  【YOLO检测】动态 ONNX 模型运行尺寸可控（不再固定 640）    2026-12-07
+================================================================================
+现象  : 训练时按 imgsz=1280 导出的 best.onnx，导入后【模型信息】仍显示
+        640×640，小目标（约 6px）大量漏检；界面上找不到能改这个尺寸的地方。
+根因  : ultralytics 导出的 dynamic=True 模型，输入 H/W 是符号维度，onnx 元数据
+        里的 imgsz=[640,640] 是**导出时的默认值**，与训练尺寸无关（该模型导出
+        参数里根本没写 imgsz）。库把元数据当真实输入尺寸去 set_shape，于是实际
+        按 640 跑：5472 宽的图要缩 8.55 倍，6px 的目标只剩 0.7px。
+改动  : 03ThirdPartyDll\YoloOnnx\Yolo-OpenVINO.cs
+        新增 PreferredInputSize（0 = 跟随元数据）与 IsDynamicInput；
+        EnsureStaticInputShape 对动态模型优先用 PreferredInputSize；静态模型填了
+        不同值时只写 LastError，不静默改形状；加载日志补一段「元数据 imgsz /
+        实际运行 W×H / 是否动态输入」，现场看日志就能确认跑的是哪个尺寸。
+        02Plugins\015深度学习\Plugin.YoloCls\ViewModels\YoloClsViewModel.cs
+        新增 ModelRunSize（0 = 跟随模型）、ModelRunSizeText、ModelMetaInfo；
+        加载模型时通过反射把运行尺寸交给库 —— 只换插件不换库时反射失败即退回
+        跟随元数据，不会抛 MissingMethodException。
+        Views\YoloClsView.xaml
+        【模型信息】下新增「运行尺寸」NumericUpDown（0~4096，步长 32）与灰字
+        说明，实时显示实际运行尺寸。
+验证  : 同一个 best.onnx 实测：640 → 117ms，输出 [1,6,8400]；
+        960 → 245ms；1280 → 406ms，输出 [1,6,33600]（anchor 数是 640 的 4 倍，
+        证明真按 1280 跑，不是被悄悄改回 640）。
+        界面用真皮肤探针核对：控件 96×26、初值 0、改成 1280 后
+        ModelRunSize=1280、灰字显示 1280×1280、保存后回读一致。
+兼容  : 新增字段，老配方读进来是 0 = 跟随模型元数据，行为与升级前一致。
+验收  : [待现场确认] 把「运行尺寸」填 1280 → 重新加载模型 → 灰字显示
+        1280×1280，小目标检出数明显增加；模块耗时会上升（anchor 变 4 倍），
+        请现场记一次改前/改后的推理耗时对比。
+现场注意: ① 动态模型每次启动都按运行尺寸重新定形，首次加载比静态慢 1~2 秒；
+        ② 能静态导出就优先静态：yolo export model=best.pt format=onnx
+           imgsz=1280（不加 dynamic）。模型自带正确形状，不依赖本参数，也更快；
+        ③ 本参数只改检测分辨率，不动权重，已调好的置信度阈值不需要重调。
+
+================================================================================
+37  【YOLO检测】处理耗时优化（预处理 / 旋转框 NMS / 绘图链路）    2026-12-07
+================================================================================
+现象  : 流程栏【YOLO检测】单模块耗时 1463ms，同一流程里其他模块只有 1~15ms，
+        整线节拍被这一个模块拖住；运行尺寸调大后更慢。
+根因  : 耗时不在推理上。实测分解后四处最重：
+        ① 预处理走 GDI+ 32bpp 中转 —— 5472×3648 灰度图先高质量双线性缩成
+           1280 的 32bpp 位图，再逐像素展开成 float[,,,] 四维数组，最后又逐个
+           元素拷进一维 CHW，等于把上亿个元素搬了三遍；
+        ② 旋转框 NMS 是 O(n²) 全对比较，每一对都 new 三个 List<float> 走
+           Sutherland–Hodgman 裁剪，1500 个候选实测 890ms，是最大的一笔；
+        ③ 每帧对 20MP 原图做一次 ToArgbCopy 备份底图（只为改排序参数时重画），
+           145ms；
+        ④ DrawReg 每帧新建 80MB 的 32bpp 位图、先 Clear 一次（新位图本来就全
+           0，这句白做）再整图 DrawImage，139ms。
+改动  : 03ThirdPartyDll\YoloOnnx\Yolo-OpenVINO.cs
+        新增 BuildInputTensorStatic(image, tw, th, fast, out ratio, out padX,
+        out padY)：灰度图走 GrayLetterboxToTensor —— LockBits 后按整数边界做
+        面积平均，边缩边把 letterbox 填充色 114 铺进浮点数组并三通道展开，
+        一次成 CHW，无 32bpp 中转、无四维数组；彩色图仍走 GDI 高质量插值 +
+        NormalizeImageFast。ONNX Runtime（Yolo.cs）与 OpenVINO 两个后端共用
+        这同一份静态实现。
+        注意：ratio / padX / padY 必须用浮点 (tw - ratio*w)/2，整数填充会差半个
+        像素，放大回原图后框会整体偏移。
+        NonMaxSuppressionObb 改为先比外接矩形（不相交 ⇒ 多边形交集必空 ⇒
+        IoU=0，数学上严格等价），裁剪改 ClipConvexQuad 无分配双缓冲
+        （bufA / bufB 各 64 个 float，方法内局部变量，多线程安全）。
+        OBB 输出不再 ReshapeTo3D：[1,C,N] 内存连续，(0,c,i) 就是 c*N+i。
+        ParseLabelNames 每帧调用改为 GetCachedLabelNames()，以 ModelInfo 引用
+        为 key 缓存。
+        03ThirdPartyDll\YoloOnnx\InferenceResult.cs
+        DrawReg 去掉多余的 g.Clear()。
+        02Plugins\015深度学习\Plugin.YoloCls\ViewModels\YoloClsViewModel.cs
+        RememberBaseImage 改为 source.Clone() 存 8bpp 原图（memcpy，约 10ms），
+        不再每帧 ToArgbCopy；只有改排序参数重画时才临时转 32bpp。
+        新增 UseFastPreprocess（界面「快速预处理（推荐）」，默认勾选）。
+        Views\YoloClsView.xaml
+        【模型信息】下新增该复选框；容差说明同步改为「0 = 1px（精确比较）」。
+验证  : ① 几何逐位一致：ratio 0.233918 / padX 0 / padY 213.333 与老实现完全
+           相同，填充色 114/255；
+        ② 取消勾选 = 老路径逐像素 0 差异（是真能退回，不是近似）；
+        ③ NMS 新旧 12 组、每组 8400 个框，输出序列逐项相同，0 组不一致；
+        ④ 计时（5472×3648 → 1280）：预处理 129.6 → 45.7ms；
+           NMS（1500 候选）889.7 → 12.1ms。
+兼容  : 老配方新增字段默认走快速预处理（序列化字段名刻意反向为
+        _useHighQualityPreprocess，反序列化默认 false = 快速路径），不需要重存
+        方案；取消勾选即回到老版本的像素取值。
+验收  : [待现场确认] 同一批图、同一模型，模块耗时明显下降（本机折算
+        1463 → 400~550ms）；检出框数与框位与升级前一致（个别像素级差异来自
+        重采样方式，判定办法见下条）。
+现场注意: ① 低配主机收益更大 —— 被砍掉的 NMS 是纯托管 O(n²) 加百万次小对象
+           分配，单核弱、GC 压力大的机器原本更慢，改善更明显；
+        ② 但 YOLO 后端仍要求 AVX2（随包的 OpenVINO 2025.0 强制），本次没有
+           降低这道门槛；无 AVX2 的机器照旧提示「CPU 不支持 AVX2」；
+        ③ 若怀疑框位或检出数与以前不同，先别换 DLL：取消「快速预处理」再跑
+           一次即可判定。快速路径与老路径平均差 1.77 灰阶，降到 20×20 网格后
+           差 0.97 —— 差异只来自重采样方式（4 倍下采样时双线性只取 2×2 点，
+           混叠明显，面积平均才是正确做法），画面内容本身一致。
+
+
+################################################################################
+#  实机验收结果（52 项：22 项已完成，第 23 ~ 52 项待现场验证）
+################################################################################
+
+  第一部分  图像显示类
+  [x] 01  滚轮放大图像，文字标签同步变大；图像区拖窄后标签不再糊成一块（11-12）
+  [x] 02  打开【采集图像】-> 关闭 -> 运行流程，【视觉图像】继续刷新（11-12）
+  [x] 03  勾选「显示图像信息」-> 拍一张新图，左下角信息保持显示（11-12）
+  [x] 04  斑点分析：打开即见历史图与标记；ROI 轮廓显示、手柄放大 3 倍可拖动（11-27）
+  [x] 05  连续采集勾选「显示十字」，后续每帧持续存在；取消即消失（11-12）
+  [x] 06  图像显示：滚轮以光标为中心、拖拽跟手、循环不闪不跳、边角无黑边（11-27）
+  [x] 07  循环运行 / 反复拍照后，主界面引脚序号只有一套、不叠影（11-30）
+  [x] 08  主界面框随角度倾斜，P1X/P1Y..P4X/P4Y 连成四角，斜框角点齐全（11-26）
+  [x] 09  检测结果图文字无黑色方块，底图正常透出（11-24）
+  [x] 10  不同类别的框与文字颜色有区分，逐类别改色生效（11-24）
+
+  第二部分  软件功能类
+  [x] 11  每个被测物单独输出 Angle1..AngleN（度），与 Angle[] 同序（11-18）
+  [x] 12  低配置主机可加载模型并完成检测，不闪退、不缺依赖（11-25）
+  [x] 13  A 连续采集 -> 选 B，按钮复位且 A 停止；再采 B 正常（11-12）
+  [x] 14  文件目录模式读取 jpg/jpeg 图像，运行流程与双击切换均正常显示（11-24）
+  [x] 15  存储图像格式选 jpg，流程执行后生成 .jpg 文件（11-24）
+  [x] 16  方案列表列宽：拖动 -> 保存 -> 重开保持（11-18）
+  [x] 17  拔网线 / PLC 断开后「连接-断开」开关自动变 Off，重开通讯设置界面已是新状态（11-30）
+  [x] 18  数字框打不进空格 / 汉字 / 全角数字 / 字母，两个小数点被拦；
+          含脏数据的旧配方打开时不再报 FormatException（12-01）
+  [x] 19  流程栏点 / 拖空白处、拖滚动条，不再误拖误开模块（11-27）
+  [x] 20  涂抹模式内数字框可正常输入（11-18）
+  [x] 21  按实际顺序点选引脚后，优先级与容差自动填好，排序结果与推算一致（11-30）
+  [x] 22  变量定义 / 变量设置 / 表达式计算等窗口，还原后拖四角可改大小（12-01）
+  [ ] 23  只显示画布1 时触发画布2 的流程，切回显示画布2 界面不卡
+          （12-01 交付，待现场验证）
+  [ ] 24  反复拖拽分割条不卡死；拉大 / 最大化窗口后图像立即重绘不黑屏
+          （12-02 交付，待现场验证）
+  [ ] 25  反复断电重启后流程栏稳定显示（待现场验证）
+  [ ] 26  断电重启 / 开机自启动后能正常进入主界面（待现场验证）
+  [ ] 27  【插件对位】勾选「重排引脚和孔位配对」执行，多引脚不再"未响应"
+          （待现场验证）
+  [ ] 28  重新学习模板后断电重启、连续生产，防干涉图保持不被污染
+          （待现场验证）
+  [ ] 29  填好 P1/P2/P3 三个框后，输出数组第 1/2/3 个值分别落在三个框内，
+          第 4 位起按原优先级排列，总数不变
+  [ ] 30  现场 PLC 切到 0x / 1x / 3x / 4x 各读一次，数值与 PLC 编程软件一致；
+          写 0x 线圈后点位实际动作；选 1x / 4x 写入提示只读
+  [ ] 31  【结果排序】配「Y 升序 + 容差 150」编号按行从左到右；不重新执行
+          直接把容差改成 0，图上 #序号 立即重排；老方案顺序与升级前一致；
+          两个页签都能点开、文字清晰（12-07 交付，待现场验证）
+  [ ] 32  【图像链接】指到区域 / 轮廓时给出明确日志而不崩，改回图像后正常存图
+          （12-07 交付，待现场验证）
+  [ ] 33  含【检测值变更】的老方案点【执行】不再弹「程序异常」（12-07 交付，待现场验证）
+  [ ] 34  PLC 位为 1 时变量显示 True，下游【如果】条件成立（12-07 交付，待现场验证）
+  [ ] 35  换主程序后，按 bool 输出的变量不再出现「源值 1 / 变量 false」
+          （12-07 交付，待现场验证）
+  [ ] 36  训练 1280 的模型：「运行尺寸」填 1280，灰字显示 1280×1280，小目标
+          检出数增加，日志里实际运行尺寸为 1280（12-07 交付，待现场验证）
+  [ ] 37  同一批图同一模型，模块耗时明显下降，框数与框位与升级前一致；取消
+          「快速预处理」可退回老像素取值（12-07 交付，待现场验证）
+
+  [ ] 38  重新学习模板后轮廓与实物重合，不再偏移
+          （12-09 交付，待现场验证）
+  [ ] 39  最小比例 0.9 / 最大比例 1.1 时，结果轮廓与实物同尺寸、分数提高
+          （12-09 交付，待现场验证）
+  [ ] 40  拉宽 / 拉高 / 最大化 / 还原、拖分割条改图像区大小，主界面图像始终
+          按图像自身比例显示，不变形（12-10 交付，待现场验证）
+  [ ] 41  连切两次不同规格配方，第一次就弹切换确认窗并写入 PLC；断网 10 秒
+          变红并弹「配方未切换」，恢复后自动完成（12-11 交付，待现场验证）
+  [ ] 42  循环运行稳定后主机配方节点不再显示上一轮的超长耗时（12-11 交付，待现场验证）
+  [ ] 43  从「设备状态」首次进入相机设置，相机列表正常显示相机（12-11 交付，待现场验证）
+  [ ] 44  切换配方后 ModbusTCP 单台掉线能自动重连（12-11 交付，待现场验证）
+  [ ] 45  相机设置连续点「单次采集」不弹「程序异常」，拔网线约 3 秒超时不弹窗
+          （12-11 交付，待现场验证）
+  [ ] 46  2 ~ 4 个模板分别学习/设参数/执行互不串，老单模板配方逐元素一致
+          （12-15 交付，待现场验证）
+  [ ] 47  模板 2/3/4 设不同防干涉区各自生效；跨模板近点合并只保留高分
+          （12-15 交付，待现场验证）
+  [ ] 48  不点学习无学习框；选模板 3 保存重开显示模板 3 图+轮廓；不设防干涉保存不弹 #4056
+          （12-15 交付，待现场验证）
+  [ ] 49  保存 → 关软件 → 重开配方正常加载；已损坏配方可用 repair 修复
+          （12-15 交付，待现场验证）
+  [ ] 50  海康相机连续预览/采集 30 分钟内存稳定，断开重连正常
+          （12-15 交付，待现场验证）
+  [ ] 51  循环运行私有内存稳定，结果与升级前一致（12-15 交付，待现场验证）
+  [ ] 52  系统参数→其它调整 ROI 手柄大小，立即生效且重启保持（12-15 交付，待现场验证）
+  验收方式：关闭所有旧版本启动的窗口后重开软件（插件 DLL 在启动时加载，
+            热替换不生效）。
+            本版为全量包，主程序、公共库与全部插件一起替换，不要只拷单个 DLL。
+            第 01 ~ 22 项为用户现场逐条确认，完成时间见文末「完成情况一览」；
+            第 23 ~ 30 项已编译部署，需在现场复现对应场景后确认：
+            23 需多画布模式切换 + 多流程并发；24 需循环运行下反复拖拽分割条
+            并把窗口拉大 / 最大化；25、26 需反复断电重启与开机自启动；
+            27 需用多引脚数据勾选「重排引脚和孔位配对」执行，并核对日志中的
+            配对残差；28 需现场重新学习一次模板并确认防干涉区域后，才能确认
+            图不再被污染；29 需有实际料盘数据并至少配两个框；30 需 PLC 在线且
+            已确认寄存器区域与地址，建议先用 PLC 编程软件监视核对。
+            第 31 ~ 35 项为 12-07 16:51 第二版追加，与第 23 ~ 30 项一样需现场
+            复现对应场景后确认；其中第 35 项改了主程序，必须整体替换 00Exe。
+            第 36、37 项为 12-07 21:20 第三版追加，同样待现场确认：36 需换一个
+            训练 1280 的模型并重新加载；37 需用同一批图对比升级前后的模块耗时
+            与检出框数（耗时可看模块栏，也可看模型信息下的四个分项）。
+
+            第 01 项 12-02 追加了反方向的自适应（主界面图像区被拖窄时，
+            文字相对图像过大、几十个标签糊成一块）：缩放比改为按宽高比取小、
+            字号按窗口短边封顶，折算后不足 4 像素的标签不再绘制、只留框。
+            需在现场把图像区拖窄再触发拍照确认，拖宽后标签应自动恢复。
+
+            第 24 项（主界面拖分割条时未响应 / 放大窗口后图像黑屏）为 12-02
+            交付：视图锁已统一成一把、尺寸变化改为防抖 + 非阻塞获取，并在适配
+            完成后主动重绘画面（此前只改 part 不重画，HALCON 在尺寸变化时丢掉
+            内容 → 整块黑，必须滚一次滚轮才恢复）。已在开发机用独立程序验证
+            看门狗、锁行为与「resize 后自动重绘」（dump_window 灰度对照：丢内容
+            后 max=0 持续为黑，改变尺寸后 max=180 自动恢复）；需在现场确认
+            ①「循环运行 + 反复拖拽」不卡死、②拉大 / 最大化窗口后图像立即可见。
+            若仍出现未响应，00Exe\Log\HangDiag_*.log 会自动记录当时每个线程
+            所处阶段，把该文件发回即可定位。
+
+################################################################################
+#  完成情况一览（按现场表格刷新）
+################################################################################
+
+  序号  类别          是否完成  完成时间
+  --------------------------------------------------------------------------
+  01    图像显示类    已完成    2026-11-12
+  02    图像显示类    已完成    2026-11-12
+  03    图像显示类    已完成    2026-11-12
+  04    图像显示类    已完成    2026-11-27
+  05    图像显示类    已完成    2026-11-12
+  06    图像显示类    已完成    2026-11-27
+  07    图像显示类    已完成    2026-11-30
+  08    图像显示类    已完成    2026-11-26
+  09    图像显示类    已完成    2026-11-24
+  10    图像显示类    已完成    2026-11-24
+  11    软件功能类    已完成    2026-11-18
+  12    软件功能类    已完成    2026-11-25
+  13    软件功能类    已完成    2026-11-12
+  14    软件功能类    已完成    2026-11-24
+  15    软件功能类    已完成    2026-11-24
+  16    软件功能类    已完成    2026-11-18
+  17    软件功能类    已完成    2026-11-30
+  18    软件功能类    已完成    2026-12-01
+  19    软件功能类    已完成    2026-11-27
+  20    软件功能类    已完成    2026-11-18
+  21    软件功能类    已完成    2026-11-30
+  22    软件功能类    已完成    2026-12-01
+  23    软件功能类    待验证    —
+  24    软件功能类    待验证    —
+  25    软件功能类    待验证    —
+  26    软件功能类    待验证    —
+  27    软件功能类    待验证    —
+  28    软件功能类    待验证    —
+  29    软件功能类    待验证    —
+  30    软件功能类    待验证    —
+  31    软件功能类    待验证    —
+  32    软件功能类    待验证    —
+  33    软件功能类    待验证    —
+  34    软件功能类    待验证    —
+  35    软件功能类    待验证    —
+  36    软件功能类    待验证    —
+  37    软件功能类    待验证    —
+
+  38    软件功能类       待验证    —
+  39    软件功能类       待验证    —
+  40    图像显示类       待验证    —
+  41    软件功能类       待验证    —
+  42    软件功能类       待验证    —
+  43    软件功能类       待验证    —
+  44    软件功能类       待验证    —
+  45    软件功能类       待验证    —
+  46    软件功能类       待验证    —
+  47    软件功能类       待验证    —
+  48    软件功能类       待验证    —
+  49    软件功能类       待验证    —
+  50    软件功能类       待验证    —
+  51    软件功能类       待验证    —
+  52    图像显示类       待验证    —
+  合计：52 项 = 已完成 22 项 + 待验证 30 项；图像显示类 12 项、软件功能类 40 项。
+
+################################################################################
+#  角度单位核实结论（第 08、11 项关联）
+################################################################################
+
+- ONNX 模型原始输出 = 弧度（Ultralytics OBB 约定），Yolo.cs 原值写入 Boxes.Angle。
+- 输出变量 Angle[] / Angle1..N = 度（内部 ×180/π）。
+- 模块窗口 GDI+ 用 Angle*180/π 交给 RotateTransform；主界面 Halcon 用 Corners 画多边形。
+- 实测校验：用户贴出的 count=9 value=(0.0374, 0.2300, -0.9309, 1.4039, 1.3764,
+  -0.6832, 2.4566, 1.4689, 0.0953) 取自软件输出变量表（VarModel.cs 的
+  "count={0} value=(" 格式），即**已经是度**；对应图片中 9 个被测物全部水平贴装、
+  倾角仅 ±2.5°，图中标签"-1°"也正好等于 -0.931° 取整，闭环一致。
+- 教训：不要只看数值分布（当时跨度 3.39 近似 π，曾误判为弧度），
+  要用实际图像 / 标签交叉验证。
+
+################################################################################
+#  改动文件汇总（按本清单编号）
+################################################################################
+
+源码文件（相对 NEW）：
+  01Main\VM.Start\Core\ModuleViewBase.cs                       （02、22）
+  01Main\VM.Start\Core\MotionViewBase.cs                       （22）
+  01Main\VM.Start\Common\Helper\WindowResizeHelper.cs          （22，新增）
+  01Main\VM.Start\Core\ModuleBase.cs                           （02、07、28）
+  01Main\VM.Start\MainViewModel.cs                             （25、26）
+  01Main\VM.Start\Models\VarModel.cs                           （35，新增 ParseBool 宽松解析）
+  01Main\VM.Start\App.xaml.cs                                  （26，启动兜底/阶段日志/看门狗；第 24 项的看门狗启动也在此）
+  03ThirdPartyDll\VM.Halcon\ViewWindow.cs                      （02、24、28）
+  03ThirdPartyDll\VM.Halcon\VMHWindowControl.cs                 （01、02、06、24）
+  01Main\VM.Start\Assets\Images\SplashScreen\SplashScreenWindow.xaml / .xaml.cs（26）
+  01Main\VM.Start\Services\Solution.cs                         （25）
+  01Main\VM.Start\App.config                                  （09）
+  01Main\VM.Start\ViewModels\CameraSetViewModel.cs             （02、05、13）
+  01Main\VM.Start\Views\CameraSetView.xaml.cs                  （13）
+  01Main\VM.Start\Views\Dock\ProcessView.xaml.cs               （19）
+  01Main\VM.Start\Views\Dock\VisionView.xaml.cs                （23，画布预创建/常驻宿主/GetCanvas 线程安全）
+  01Main\VM.Start\PersistentData\SystemConfig.cs               （16）
+  01Main\VM.Start\Views\SolutionList\SolutionListView.xaml / .xaml.cs（16）
+  01Main\VM.Start\Common\Helper\WpfFocusHelper.cs              （20，新增）
+  01Main\VM.Start\Common\Helper\NotifyPropertyBase.cs         （17，新增 UI 线程安全通知）
+  01Main\VM.Start\Communication\PLC\1、CommunaBase\CommunaBase.cs（17、30，实现 INotifyPropertyChanged；新增按区域读写的 4 参重载）
+  01Main\VM.Start\Communication\PLC\1、CommunaBase\CommunaType.cs（30，新增 PlcRegisterArea 枚举）
+  01Main\VM.Start\Communication\ECommunacation.cs               （17）
+  01Main\VM.Start\Communication\Socket\SocketKeepAlive.cs       （17，新增）
+  01Main\VM.Start\Views\Dock\DeviceStateView.xaml.cs            （17）
+  01Main\VM.Start\Communication\PLC\Impl\VmModbusTcp.cs        （17、30，读写拆 ReadCore/WriteCore 按区域分派）
+  01Main\VM.Start\Communication\PLC\Impl\VmMcNet.cs            （17）
+  01Main\VM.Start\Communication\EPlcManager.cs                  （17）
+  01Main\VM.Start\ViewModels\CommunicationSet\ProtocolCommunicationViewModel.cs（17）
+  01Main\VM.Start\Communication\Socket\DMTcpClient.cs           （17）
+  01Main\VM.Start\Communication\Socket\DMTcpServer.cs           （17）
+  01Main\VM.Start\VM.Start.csproj                             （18、25，登记新增 Helper 编译项）
+  02Plugins\001图像处理\Plugin.GrabImage\...\GrabImageViewModel.cs（02、06、14、28）
+  02Plugins\001图像处理\Plugin.SaveImage\...\SaveImageViewModel.cs（15、32，新增 IsRealImage 输入校验）
+  02Plugins\001图像处理\Plugin.Blob\Views\BlobView.xaml.cs      （04）
+  02Plugins\001图像处理\Plugin.Blob\ViewModels\BlobViewModel.cs （04、20）
+  02Plugins\002检测识别\Plugin.ScanEdge\...\ScanEdgeViewModel_ROI.cs（20）
+  02Plugins\002检测识别\Plugin.ScanEdge\ViewModels\ScanEdgeViewModel.cs（21）
+  02Plugins\002检测识别\Plugin.ScanEdge\Views\ScanEdgeView.xaml       （21）
+  02Plugins\002检测识别\Plugin.ScanEdge\Views\PinOrderDrawView.xaml / .xaml.cs（21，新增弹窗）
+  02Plugins\002检测识别\Plugin.ScanEdge\Model\PinOrderSolver.cs     （21，新增算法）
+  02Plugins\002检测识别\Plugin.ScanEdge\Model\ValueLimit.cs        （21，字段形状保持不变，界面刷新改为替换集合元素）
+  02Plugins\002检测识别\Plugin.CreateROI\...\CreateROIViewModel.cs（20）
+  02Plugins\002检测识别\Plugin.Matching\...\EditViewModel.cs    （20）
+  02Plugins\002检测识别\Plugin.Matching\...\EditOutSideViewModel.cs（20）
+  02Plugins\002检测识别\Plugin.Matching\...\MatchingViewModel.cs（28、29）
+  02Plugins\002检测识别\Plugin.Matching\Model\OutputRangeModel.cs（29，新增 坐标范围模型）
+  02Plugins\002检测识别\Plugin.Matching\Model\SortHelper.cs    （29，新增 SortByRangeHeads）
+  02Plugins\002检测识别\Plugin.Matching\Views\MatchingView.xaml（29，结果排序页增加 P1/P2/P3）
+  02Plugins\002检测识别\Plugin.Matching\Plugin.Matching.csproj（29，登记新增编译项）
+  02Plugins\002检测识别\Plugin.Matching1\...\EditViewModel.cs   （20）
+  02Plugins\002检测识别\Plugin.Matching1\...\Matching1ViewModel.cs（28）
+  02Plugins\013测试工具\Plugin.DipTool\PointMapperByDistance.cs    （27，整体重写）
+  02Plugins\013测试工具\Plugin.DipTool\ViewModels\DipToolViewModel.cs（27）
+  02Plugins\013测试工具\Plugin.PlcFormula\...\PlcFormulaViewModel.cs（18，132 处 Parse 改 ToDouble 兜底）
+  02Plugins\013测试工具\Plugin.PlcFormula\Views\PlcFormulaView.xaml.cs（18，输入限制/禁空格/粘贴清洗）
+  02Plugins\007逻辑工具\Plugin.If\Views\ExpressionView.xaml.cs   （22，挂边缘缩放）
+  02Plugins\009变量工具\Plugin.VarDefine\Views\ExpressionView.xaml.cs（22，挂边缘缩放）
+  02Plugins\009变量工具\Plugin.VarSet\Views\ExpressionView.xaml.cs   （22，挂边缘缩放）
+  02Plugins\010文件通讯\Plugin.PLCRead\ViewModels\PLCReadViewModel.cs（30、34，区域参数/位寻址步长；位输出转真 bool）
+  02Plugins\010文件通讯\Plugin.PLCRead\Views\PLCReadView.xaml      （30，寄存器区域下拉）
+  02Plugins\010文件通讯\Plugin.PLCWrite\ViewModels\PLCWriteViewModel.cs（30、34，区域参数/位寻址步长；位输出转真 bool）
+  02Plugins\010文件通讯\Plugin.PLCWrite\Views\PLCWriteView.xaml     （30，地址区域下拉）
+  02Plugins\007逻辑工具\Plugin.LoadSolution\Plugin.LoadSolution.csproj（22，HandyControl 改 HintPath 引用）
+  02Plugins 下 19 个插件的 22 个窗口 XAML                          （22，ResizeMode 改为 CanResizeWithGrip：
+                                                                     Delay / MovePoint / SingleAxisMove /
+                                                                     DiplayData / If / LoadSolution /
+                                                                     RunProject / While / SystemTime /
+                                                                     TableOutPut / QueueIn / QueueOut /
+                                                                     StrFormat / VarDefine / VarSet /
+                                                                     HKSetOutPut / ReceiveStr / SendStr /
+                                                                     AssignmentStr）
+  02Plugins\015深度学习\Plugin.YoloCls\...\YoloClsViewModel.cs  （01、02、08、09、10、11、12、31、36、37）
+  02Plugins\015深度学习\Plugin.YoloCls\Views\YoloClsView.xaml  （10、31、36、37，结果排序页签改为顶部按钮切换，窗口 980×720）
+  02Plugins\015深度学习\Plugin.YoloCls\Models\YoloSortItem.cs（31，新增 优先级项模型）
+  02Plugins\015深度学习\Plugin.YoloCls\Models\YoloPrioritySorter.cs（31，新增 容差分档 + 递归排序）
+  02Plugins\015深度学习\Plugin.YoloCls\Models\SortNameConverters.cs（31，新增 属性/方向中文显示）
+  02Plugins\015深度学习\Plugin.YoloCls\Models\OutputRangeModel.cs（31，新增 坐标范围模型）
+  02Plugins\015深度学习\Plugin.YoloCls\Models\RangeSlotSorter.cs（31，新增 前 3 个输出位重排）
+  02Plugins\009变量工具\Plugin.Edge\ViewModels\EdgeViewModel.cs（33，null 兜底 + 二次异常防护）
+  03ThirdPartyDll\VM.Halcon\Model\HWndCtrl.cs                  （01、05、06、24）
+  03ThirdPartyDll\VM.Halcon\Model\ROIController.cs             （04）
+  03ThirdPartyDll\VM.Halcon\Model\ROI.cs                       （04，新增手柄尺寸常量）
+  03ThirdPartyDll\VM.Halcon\Model\ROIRectangle1.cs             （04）
+  03ThirdPartyDll\VM.Halcon\Model\ROIRectangle2.cs             （04）
+  03ThirdPartyDll\VM.Halcon\Model\ROICircle.cs                 （04）
+  03ThirdPartyDll\VM.Halcon\Model\ROILine.cs                   （04）
+  03ThirdPartyDll\VM.Halcon\Model\ROIPoint.cs                  （04）
+  03ThirdPartyDll\VM.Halcon\Model\ROICircularArc.cs            （04）
+  03ThirdPartyDll\VM.Halcon\Model\ROICoordLine.cs              （04）
+  03ThirdPartyDll\VM.Halcon\Model\HWndCtrl.cs                  （07，新增 RemoveTextsOfModule）
+  03ThirdPartyDll\VM.Halcon\ViewWindow.cs                      （06、07、24）
+  03ThirdPartyDll\VM.Halcon\VMHWindowControl.cs                （03、05、06、24）
+  03ThirdPartyDll\VM.Halcon\Diagnostics\HangWatchdog.cs     （24，新增 卡死看门狗 / 阶段登记）
+  03ThirdPartyDll\YoloOnnx\Yolo.cs                             （08、12、37，共用静态预处理）
+  03ThirdPartyDll\YoloOnnx\Yolo-OpenVINO.cs                    （08、12、36、37）
+  03ThirdPartyDll\YoloOnnx\InferenceResult.cs                  （09、10、37，DrawReg 去掉多余 Clear）
+  03ThirdPartyDll\YoloOnnx\LabelColorPalette.cs                （10，新增）
+  03ThirdPartyDll\YoloOnnx\YoloOnnx.csproj                    （10，登记新增编译项）
+
+编译脚本（纯 ASCII + CRLF，用 cmd //c 执行，日志可直接读取）：
+  NEW\build_nogui.cmd    主程序 VM.Start + Plugin.YoloCls（连带 VM.Halcon / YoloOnnx），
+                         日志 build_log.txt
+  NEW\build_grab.cmd     单独编译 Plugin.GrabImage，日志 build_grab_log.txt
+  NEW\build_blob.cmd     单独编译 Plugin.Blob，日志 build_blob_log.txt
+  NEW\build_paint.cmd    6 个涂抹相关插件，日志 build_paint_log.txt
+  NEW\build_hik.cmd      单独编译海康相机插件，日志 build_hik_log.txt
+  NEW\build_img.cmd      单独编译 Plugin.GrabImage + Plugin.SaveImage，日志 build_img_log.txt
+  NEW\build_check.cmd    语法检查（/t:Build，不覆盖运行目录）
+  NEW\build_yolo.cmd     单独编译 YoloOnnx，日志 build_yolo_log.txt
+  NEW\build_roifix.cmd   VM.Halcon + GrabImage + Blob（/m:1 单进程，内存紧张时用），
+                         日志 build_roifix_log.txt
+  NEW\build_saveimg.cmd  单独补编 Plugin.SaveImage（/m:1），日志 build_saveimg_log.txt
+  NEW\build_main.cmd     单独编译主程序 VM.Start（/m:1），日志 build_main_log.txt
+  NEW\build_dip.cmd      单独编译 Plugin.DipTool（/m:1），日志 build_dip_log.txt
+  NEW\build_scanedge.cmd 单独编译 Plugin.ScanEdge（/m:1），日志 build_scanedge_log.txt
+  NEW\build_plcformula.cmd 单独编译 Plugin.PlcFormula（/m:1），日志 build_plcformula_log.txt
+  NEW\build_uitools.cmd  批量编译 19 个窗口 XAML 有改动的插件（逐个 /t:Rebuild /m:1），
+                         日志 build_uitools_log.txt，末尾打印 OKCNT / FAILCNT
+  NEW\build_expr.cmd     单独编译 Plugin.If + Plugin.VarDefine + Plugin.VarSet，
+                         日志 build_expr_log.txt
+  NEW\build_loadsolution.cmd 单独编译 Plugin.LoadSolution（/m:1），日志 build_loadsolution_log.txt
+  NEW\build_matching.cmd 单独编译 Plugin.Matching（/m:1），日志 build_matching_log.txt
+  NEW\build_edge.cmd     单独编译 Plugin.Edge（/m:1），日志 build_edge_log.txt
+  NEW\build_plc.cmd      编译 VM.Start + Plugin.PLCRead + Plugin.PLCWrite（逐个 /t:Rebuild /m:1），
+                         日志 build_plc_log.txt
+
+模板匹配多模板 / 配方修复 / 内存池 / ROI 手柄追加（第 46 ~ 52 项）：
+  02Plugins\002检测识别\Plugin.Matching\Model\TemplateConfig.cs      （46 ~ 49，新增 TplParamSet / JSON）
+  02Plugins\002检测识别\Plugin.Matching\Model\TplItemModel.cs         （46，新增 模板列表项模型）
+  02Plugins\002检测识别\Plugin.Matching\Model\TemplateModel.cs        （46，加 TplId）
+  02Plugins\002检测识别\Plugin.Matching\Model\SortHelper.cs           （46，跨模板去重/排序配合）
+  02Plugins\002检测识别\Plugin.Matching\ViewModels\MatchingViewModel.cs（46 ~ 49，多模板/防干涉/去重/保存修复）
+  02Plugins\002检测识别\Plugin.Matching\ViewModels\EditViewModel.cs   （46、48，Cur* 转发/序列化兜底）
+  02Plugins\002检测识别\Plugin.Matching\ViewModels\EditOutSideViewModel.cs（47、48，按模板干涉区/空区域）
+  02Plugins\002检测识别\Plugin.Matching\Views\MatchingView.xaml       （46，模板列表/跨模板去重界面）
+  02Plugins\002检测识别\Plugin.Matching\Plugin.Matching.csproj         （46，登记新增编译项）
+  04Camera\Plugin.CameraHikVision\CameraHikVision.cs                   （50，HImage 4 槽对象池）
+  03ThirdPartyDll\VM.Halcon\Config\HRoi.cs                            （49，保存前摘 XLD）
+  01Main\VM.Start\Common\Helper\SerializeHelp.cs                     （49，BinDeserialize 容错）
+  03ThirdPartyDll\VM.Halcon\Model\ROI.cs                              （52，手柄尺寸改为可调）
+  01Main\VM.Start\PersistentData\SystemConfig.cs                     （52，RoiHandleHalfSize）
+  01Main\VM.Start\ViewModels\SystemParamViewModel.cs                 （52，读取/应用/保存）
+  01Main\VM.Start\Views\SystemParamView.xaml                         （52，ROI 手柄大小输入框）
+  01Main\VM.Start\App.xaml.cs                                        （52，启动应用手柄大小）
+  Common/{Aff,Find,Fit,Meas}.cs、Blob/CreateROI/Matching/Matching1/ScanEdge
+  与 VM.Halcon/{ShowTool,HWndCtrl,VMHWindowControl}.cs                 （51，临时 HObject 显式释放）
+  RegressionTool/Verify.cs、Dump.cs、Repair.cs、Program.cs、RegressionTool.csproj（验证/修复工具）
+  NEW\build_roihandle.cmd（新增，重建 VM.Halcon + VM.Start）
+  NEW\build_regression.cmd、build_matching.cmd 等既有脚本按需复用。
+
+################################################################################
+#  遗留事项与建议
+################################################################################
+
+ 1. 第 25 项（断电重启流程恢复）待现场反复断电验证。应急恢复：菜单【打开】
+    重选 .vm；若提示损坏，用同目录 .vm.bak 覆盖回主文件。
+ 2. 第 28 项（模板匹配防干涉）必须现场重新学习模板，否则旧方案中已被污染的
+    模板图不会自动纠正。
+ 3. 第 20 项（涂抹模式输入）已通过；若以后重现，预案：把阻塞 while 改为
+    DispatcherTimer 非阻塞轮询（30ms 一轮，右键结束），彻底不占 UI 线程。
+ 4. 第 16 项（方案列表列宽）的新字段要首次点【保存】后才出现在 SystemConfig.json。
+ 5. 第 08 ~ 12 项（YOLO）的逐项变量（Angle1..N、P1X..P4Y 等）在运行时才生成，
+    重启后需先跑一次流程才能在输出列表看到。
+ 6. 编译前必须先关闭 VM.Start.exe，否则 00Exe 内 DLL 被占用报 MSB3021/MSB3027。
+    内存紧张时不要用 /m 并行（会报 0x800705AF / OutOfMemoryException，且 Rebuild
+    失败会把目标 DLL 删掉），改用 /m:1 的单进程脚本（build_roifix / build_saveimg）。
+ 7. 「显示图像信息」「显示十字」的勾选状态目前仅进程内有效，软件重启后需重新勾选。
+    如需跨重启记住，可持久化到 00Exe\ConfigFile\SystemConfig.json。
+ 8. 文字缩放倍率上限（当前 6 倍）为代码常量；如需按现场图像调整，可做成界面勾选项
+    或配置项（第 01 项）。
+ 9. 建议把 11-03 的 17 处未提交改动与本清单全部文件一并提交一版，避免再次出现
+    "源码改了但从未编译进运行目录"的问题。
+10. 旧运行目录备份仍保留在
+    G:\WorkBuddy111\视觉软件\视觉软件相机掉线问题\00Exe_备份_20261103_1630
+    （118 个文件 / 353 MB），需要回退时整份覆盖即可。
+11. 相机启动（海康插件）只消除了 SDK 独占句柄冲突的症状，未修根因：启动仍会
+    反序列化 4 遍（LoadedCommand 被 Loaded 广播触发 2 次 × 每次 OpenSolution
+    调用 2 次）。
+    如以后出现新的加载类问题，优先给 LoadedCommand 加"只执行一次"守卫。
+12. 编译/部署相机插件（Plugin.CameraHikVision）时，新版 DLL 必须同时覆盖
+    00Exe\Plugins\ 与根目录 00Exe\
+    ——两步加载会优先命中根目录同名 DLL，只更新 Plugins 目录不生效。
+    旧版备份：00Exe\Plugin.CameraHikVision.dll.bak_preC_20261123。
+13. 第 14、15 项（JPEG 读取 / JPG 保存）已于 11-24 验证，Plugin.GrabImage.dll /
+    Plugin.SaveImage.dll 均在 00Exe\Plugins\；这两个插件根目录没有同名副本，
+    不存在两步加载命中旧版的问题。
+14. 第 10 项（多标签分色）的方案保存：逐类别颜色配置随方案保存；
+    老方案没有 _labelColors 字段时会走自动分色/统一色回退，不会加载失败。
+15. 【机种切换】的 PLC 回写口径：写入的是「当前 PC 实际使用的配方 ID」，按低 32 位
+    + 高 32 位两个 Int32 写入，而不是把读取地址 5010 的值原样转发；若 PLC 侧按
+    单寄存器查看，需确认映射。
+16. 打包时把当天的优化清单 TXT（命名 2026-MM-DD_优化问题清单.txt）放在压缩包
+    根目录、与 00Exe 目录**同级**（放在 00Exe\ 外面，不要塞进 00Exe\ 里），
+    保证包内清单与包内程序版本一致；清单描述格式不变（==== 三行条目头 +
+    现象/根因/改动/验证/验收），同一问题前面反复改过、中间版本失败的只写合并
+    后的最终描述，不写中间失败的版本。
+17. 打包不要用 Rar.exe 的 -u 参数做增量更新：本环境会把压缩包替换成只含本次
+    暂存文件的版本（237MB -> 3.7MB）。正确做法是把完整 00Exe 复制到暂存目录后
+    执行 Rar.exe a -r -idq <archive> 00Exe 全量重建；且**必须先进到暂存目录、
+    用相对路径 00Exe 作为参数**，传绝对路径会把 Users\CJ\AppData\... 整段
+    写进包内（解压层级不对）。包文件名一律按当天日期命名（00ExeYYYYMMDD.rar）。
+18. 第 06 项（图像显示）的关键实测结论，后续必看：
+    · HMouseEventArgs.X/Y 是**图像坐标**，不是窗口像素，不要再按 part/窗口换算。
+    · disp_obj / clear_window 都**不会**改窗口 part；set_part 单独调用也**不会**重绘
+      （实测 dump 前后一致），所以缩放/拖拽后仍必须 Repaint。
+    · 「闪成放大很多的左上角」= part 宽高被算成 0（控件 0 尺寸时 0/0=NaN 强转 0）
+      或 part 被复位成 HALCON 默认 (0,0,窗高-1,窗宽-1)。
+    · 「只剩一角 + 大片纯黑」= part 有一半落在图像外，必须用 ClampPartBounds 限位。
+    · 「循环运行乱跳、关闭就正常」= 拖拽基准用了随 part 变化的 e.X，要改用像素增量。
+    · 「滚轮和拖拽同时失效」先查两处：drawModel 残留（InteractDiag 日志）、
+      内部视图记录为 0/NaN（IsPartSane + RecoverBadView 已自愈）。
+    · 主界面与算法窗口走 VMHWindowControl（Halcon 窗口）；YOLO 检测窗口是
+      WPF Image 自绘缩放，**两套完全不同的实现**，YOLO 正常不代表 Halcon 路径正常。
+19. 第 06 项 DrawModel 残留的根因（WpfFocusHelper._paintLoopGeneration 是全局静态，
+    "是否最新一轮"跨窗口判定）目前用「拦截 3 次自动退出」「适应图片先复位」
+    「窗口销毁强制复位」三重兜底，未彻底重构。彻底方案：每个 ViewWindow 记自己的
+    lastGeneration，改 5 处涂抹循环的 finally 即可。
+20. 第 04 项 ROI 手柄尺寸已统一到 03ThirdPartyDll\VM.Halcon\Model\ROI.cs 的三个常量
+    （HandleHalfSize=12 / HandleHalfSizeRect1=18 / HandleHalfSizeTiny=3），以后调
+    大小只改这三处；ROIController 的手柄命中半径（当前 45）必须同步，否则方块
+    画大了边缘反而点不中。该文件是公共组件，**所有算法窗口的 ROI 手柄一起变化**；
+    若只想让某个模块变大，需要改成按模块可控。
+21. 第 19 项（流程栏误拖误开）的「行尾空白仍可拖动」靠 FindItemByPoint 的几何
+    回退实现，判据是 TreeViewItem 的行矩形；若以后流程栏改成虚拟化列表或自定义
+    ItemTemplate（行高/缩进变化），需复核该回退是否仍能取到正确行。
+22. 第 27 项（插件对位重排配对）的配对算法已改为有界复杂度：时间预算 1200ms、
+    引脚数上限 2000（见 PointMapperByDistance.MaxPointCount / DefaultTimeBudgetMs）。
+    若现场引脚数超过 2000 会直接跳过重排并提示，需要时调大上限即可。
+    配对质量看日志里的「平均残差」，残差明显偏大说明两组点形状差异大或录入
+    坐标有误，不是算法卡死；此时可先取消勾选「重排引脚和孔位配对」对比。
+23. 第 26 项（启动卡在启动界面）的现场排查顺序：
+    ① 先看 00Exe\Log\startup_trace_yyyyMMdd.log 最后一行停在哪一阶段；
+    ② 若停在"加载布局"→ 把 ConfigFile\DockLayout.config 改名后重开
+       （程序会自动回退 DefaultDockLayout.config 并留下 .bad_ 备份）；
+    ③ 若停在"加载系统配置/加载插件"→ 检查 ConfigFile 是否被写成 0 字节、
+       插件 DLL 是否损坏（可从交付包重新覆盖对应文件）；
+    ④ 若日志里根本没有本次启动的行 → 说明程序没进到 OnStartup，
+       检查是否被安全软件拦截、或仍有一个卡住的旧进程占着单实例。
+24. 第 17 项（通讯状态不刷新）依赖「状态变化即发通知」，以后新增通讯类型
+    （VmMcNet 之外再扩 PLC 型号、或加串口 PLC）时，务必让新类的 IsConnected
+    走基类 CommunaBase 的属性（protected set 内部已发通知），不要另写
+    public 自动属性绕开通知；后台线程改状态统一用 NotifyPropertyBase
+    .RaisePropertyChangedOnUi 投递，不要直接 Invoke PropertyChanged。
+    自由通讯的 IsHasObjectConnected 是计数型，改动计数逻辑时要保持
+    「跨过 0 才通知」，否则 TCP 服务端多客户端上下线会频繁刷界面。
+    另外：网线被拔掉属于「静默断链」，对端不会发 FIN/RST，只发通知是修不好的，
+    必须有秒级 TCP 保活（SocketKeepAlive.Apply）+ 网络状态轮询（看门狗）配合；
+    以后新增任何 TCP 通讯通道，都要在建连成功后调用一次 SocketKeepAlive.Apply，
+    否则拔网线同样检测不到。断开连接一律走 Close 套接字让 Receive 返回，
+    **绝对不要对阻塞在 Receive 上的线程调用 Thread.Abort** —— 界面线程一调就卡死。
+
+25. 画布控件（ViewDic / VisionView）必须遵守两条硬约束：
+    ① WinForms 控件只能在 UI 线程创建。任何可能被流程线程调用的取画布入口，
+       都要像 ViewDic.GetCanvas 那样发现字典里没有就转交
+       Application.Dispatcher.Invoke 创建，绝不能就地 new。
+    ② 画布切换只允许改 Grid 行列与 Visibility，不允许 Child = null、
+       也不允许把 WindowsFormsHost 从视觉树移除 —— 那会销毁 Win32 句柄，
+       流程线程随后画图就会把句柄重建到后台线程，UI 再挂回去必卡死。
+    以后新增画布或预览窗口时，按同样方式预创建并常驻宿主。
+26. 第 21 项（边缘扫描绘制排序）：弹窗里刻意不启用 DrawModel，滚轮缩放与左键
+    拖拽平移都保留（点位存的是图像坐标，part 变了也跟得住）；右键菜单在弹窗
+    加载时直接摘掉，不走 DrawModel 关菜单的老路 —— DrawModel 会把缩放一起锁死，
+    且框架里有「连续 3 次滚轮被绘制模式拦截就判定残留、自动退出」的保护，
+    滚两下滚轮它自己就把菜单和拖拽放回来了。加点统一在 MouseUp 判定，
+    位移超过 5 像素算拖图、不加点。
+    弹窗里用的是 CopyImage 复制的图像，模块刷新不会影响已绘制的点位；
+    关闭时会释放该副本与 Halcon 控件。
+    新增排序逻辑时，务必沿用 SortHelper.SortByPriorities 做验证，
+    保证「绘制时推算的规则」与「运行时实际排序」是同一套实现。
+27. 第 07 项的文字重影修在 ModuleBase.ShowHRoi()（全量重画的公共入口），
+    本清单涉及的模块都吃到了。但下面三个模块自己重写了 ShowHRoi()，不走基类，
+    如果现场反馈它们也有叠影，需要在各自的重写方法里同样先调
+    WindowH.RemoveTextsOfModule(ModuleParam.ModuleEncode, ModuleParam.ModuleName)：
+    Plugin.CreateROI、Plugin.Matching、Plugin.Matching1。
+    另外 Plugin.DiplayData 是直接 WindowH.DispText(...) 绕过了 mHRoi，
+    且它的 HText 没填 ModuleEncode/ModuleName，本次的按模块清理清不到它；
+    它的文字坐标是固定的，重叠看不出来，暂不处理，若日后要清需先补上模块标识。
+    教训：凡是用 HText + fors=true 做「循环标号」的地方，都要问一句
+    「重画入口有没有先把本模块上一批文字摘掉」，否则迟早叠成重影。
+
+28. 交付包核对插件名单的教训：只核对「插件 DLL 总数」不够，必须核对**名单**。
+    打包前跑一次比对 —— 以 02Plugins 下 Plugin.*.csproj 为基准，逐个确认
+    00Exe\Plugins 里存在同名 DLL，缺任何一个都先补编译再打包。
+    现场只把缺失的那个 DLL 补进 Plugins 目录，对应配方即可恢复打开，不必整包
+    覆盖；但建议仍整包覆盖，避免其它文件版本不一致。
+    另外要记住：配方里只要出现某个插件的类型，该插件 DLL 一旦缺失，**整份配方**
+    都会报 SerializationException（Unable to find assembly），不是只丢那一个模块。
+    所以「配方打不开」的第一排查动作就是 —— 拿报错里的程序集名去 Plugins 找
+    那个 DLL 是否存在。
+
+29. 第 18 项的通用规则：这个软件里凡是「用户手输 + ViewModel 里 Parse」的字段，
+    都要问两句话，缺一个都不算修好：
+    ① 界面有没有拦住非法字符和空格？三处都要有 —— PreviewTextInput（键入）、
+       DataObject.Pasting（粘贴）、TextChanged（拖放/程序赋值兜底），
+       少一处就能被绕进去。
+    ② 解析有没有兜底？用 TryParse 而不是 Parse。
+    只做输入拦截不够：历史配方里已经存进去的脏数据，下次打开照样在 Loaded 里崩，
+    而且崩在窗口初始化阶段，用户连进去改的机会都没有。
+    只做解析兜底也不够：脏数据会悄悄变成 0，PLC 拿到的是错数据，可能撞机。
+    两边都得做。
+    同类模块（把 TextBox 字符串直接 Parse 成数值再折算成 PLC 数值的）还有
+    Plugin.PLCWrite / Plugin.PLCRead 等写入类插件。目前没有用户反馈它们出问题，
+    本次未改动；若现场出现同样的「输入后保存 -> 重开报 FormatException」，
+    按第 18 项同一套路处理即可（先 ToDouble 兜底保证能打开，再补输入拦截）。
+30. 第 22 项的通用规则：无边框窗口（WindowStyle=None）想支持拖拽缩放，
+    必须过三关，少一关都拖不动：
+    ① ResizeMode 不能是 NoResize；
+    ② 光改 ResizeMode 没用 —— 无边框窗口的 WM_NCHITTEST 默认全返回 HTCLIENT，
+       系统根本不认为鼠标在边框上。要么挂 WindowChrome，要么像本次这样
+       自己挂 HwndSource 钩子返回 HTLEFT / HTBOTTOMRIGHT 等值，
+       并确认窗口带 WS_THICKFRAME 样式（有它系统才会真正执行缩放）；
+    ③ 窗口不能处于最大化状态，最大化时系统一律不响应拖边框。
+    排查这类问题最快的一条命令：给窗口发 WM_NCHITTEST 看返回值，
+    返回 HTCLIENT 就是没命中边框，返回 HTBOTTOMRIGHT 之类才叫能拖。
+    另外记一笔：ModuleViewBase 的构造函数里把窗口设成 Maximized，
+    所以模块窗口打开时是全屏的，要缩放得先双击标题栏还原成普通窗口。
+    将来若要改成默认小窗，只需改这一处，不必动各插件。
+
+31. 第 24 项（拖拽调整大小时未响应）定下的硬约束，以后凡是要在 UI 线程碰
+    HALCON 窗口的新代码都必须遵守：
+    ① 全工程只有一把视图锁（HWndCtrl.ViewSyncRoot），不要再用 lock (this)、
+       也不要另建第二把 —— 两把锁只要存在相反的获取顺序，迟早互等成未响应；
+    ② UI 线程只允许 TryEnter（拿不到就跳过或延后），**绝不允许** lock 死等
+       一个流程线程可能长时间持有的锁；
+    ③ 尺寸变化（SizeChanged）一律先防抖再处理，不要逐次进 HALCON 改 part；
+    ④ UI 线程抢不到锁时，把请求留成标记交给流程线程下一帧做
+       （RequestResizeFit / ConsumeResizeFit），不要自己在那儿等。
+    看门狗（HangWatchdog）是常驻的：现场再出现未响应，先看
+    00Exe\Log\HangDiag_*.log —— 里面按线程列出卡住时的调用层级，
+    能直接区分「UI 在等锁」「流程停在刷图」「WPF/AvalonDock 布局重入」。
+
+32. 第 29 项（模板匹配按区域指定输出顺序）的两条现场经验：
+    ① 框是**固定图像像素**，不是相对工件。工件每次停在同一位才可靠；换料、
+       夹具间隙导致整体平移几十像素时框会偏，此时应改为「以匹配到的基准点
+       为原点做相对偏移」，需要额外指定基准点，本次未做。
+    ② 想只圈住一个点，X 和 Y 都必须填。Y 留 0 在本实现里表示「该方向不限制」，
+       三个框又会首尾相接覆盖整幅图，结果就是每个点都能归到某组，看起来
+       像"限制完全没生效"——现场第一次调试就是这么误判的。
+       判断分组是否真的生效，最快的办法：看输出第 1 位是不是该组里优先级
+       最高的那个点；若是，说明分组在起作用，只是框画太宽。
+
+33. 第 30 项（PLC 寄存器区域）上线后现场必须核对的三件事：
+    ① **区域选错不报错**。3x 与 4x 共用同一套地址编号，只是功能码不同（03 / 04），
+       选错时照样能读到数，但读到的是另一块内存的内容 —— 看着"有值"其实不对。
+       首次配置务必用 PLC 编程软件监视同一地址比对一次。
+    ② 1x 离散输入区、4x 输入寄存器区按 Modbus 标准只读。选它们去写入，程序会
+       直接报「只读区域」并跳过发送，PLC 侧没有任何报文 —— 这是预期行为，
+       不是通讯故障。三菱 MC（VmMcNet）没有区域概念，区域下拉对它不起作用。
+    ③ 0x / 1x 是位地址，变量类型请统一用 bool，地址列按 1 位递增；若在位区域里
+       配了 int/float，程序仍按 1 位读取，拿到的只会是 0/1。
+    另：地址字段底层是 ushort（上限 65535），现场在用的 25000 没问题；
+    但若某台 PLC 用 400001 这类编号，需要按偏移量换算后再填。
+
+34. 第 34、35 项（bool 值被静默改成 false）定下的规则：
+    凡是「插件按某类型输出、主程序按该类型解析」的链路，两边都要容错 ——
+    插件侧保证交出去的是真类型（int 1 要转成 bool true 再输出），
+    主程序侧解析不能只认一种文本写法（bool 至少认 1/0、True/False、ON/OFF）。
+    只修一边修不干净：只改插件，别的模块照犯；只改主程序，插件仍会把 int
+    当 bool 传下去，遇到把值直接喂给脚本或 PLC 的路径一样出错。
+    排查这类问题的第一个动作：看变量链接窗口的「值」列 —— 它绑的是
+    VarModel.Text，与模块表格里显示原始对象的那一列不是一回事，
+    两边不一致就是这条链路出问题了。
+
+35. 第 31 项（YOLO 结果排序）留给现场的取值口径：
+    ① 容差按「框高（或框宽）的 0.3~0.6 倍」填，框高 322 就是 100~200；
+    ② 容差必须小于行距（行距 ≈ 框高 + 间隙），超过就会把相邻两行并成一行；
+    ③ 填 0 是精确比较（与模板匹配一致），不是自动 —— 想要自动就用老方案
+       迁移出来的那一档，或直接按①手填；
+    ④ 判断分组是否生效最快的办法：看输出第 1 位是不是该组里最左 / 最上的
+       那个点，是就说明排序在起作用。
+
+36. 第 36、37 项（YOLO 运行尺寸 / 耗时优化）留给现场的判断口径：
+    ① 想知道实际跑多大，不用猜：00Exe 的加载日志里有「元数据 imgsz=W×H /
+       实际运行 W×H / 是否动态输入」一行，模块窗口【模型信息】下也有灰字；
+    ② 运行尺寸填 0 = 跟随模型元数据（老行为）；填非 0 只对 dynamic=True 的模型
+       有效，静态模型填了不同值只会记一条 LastError，不会改形状；
+    ③ 耗时怀疑没改善，先看四个分项：预处理 / 推理 / 后处理 / 绘图。本次只动了
+       预处理和后处理（含 NMS），推理没动 —— 若耗时仍集中「推理」，那是模型和
+       CPU 本身，要往运行尺寸、量化、GPU 方向走；
+    ④ 「快速预处理」是 A/B 开关，不是修选项：关掉就逐像素回到老版本，用来判定
+       「框位/检出数差异是不是重采样造成的」。正常生产保持勾选。
+
+37. 第 37 项定下的数据通路约定，以后写图像预处理不要再犯：
+    · 灰度图缩放不要走 GDI+ 的 32bpp 中转，LockBits + 定点面积平均一步到位；
+    · 坐标还原用的 ratio / padX / padY 一律用浮点算，整数填充差半像素会被放大
+      倍数放大成整体漂框；
+    · 旋转框 NMS 先比外接矩形再算多边形 IoU（不相交 ⇒ IoU 必为 0，严格等价），
+      裁剪缓冲放方法内局部变量，不要 static —— 多个 YOLO 模块可并发执行；
+    · 输出张量形状连续时直接用下标 c*N+i，不要先 Reshape 再读。
+
+================================================================================
+38  【模板匹配】清除涂抹后重新学习，模板轮廓与实物不重叠    2026-12-09
+================================================================================
+现象  : 【编辑模板】窗口里点【清除涂抹】→【重新学习】，绿色模板轮廓整体偏出
+        几像素到十几像素，和画面上的实物错开；模板越小越明显（现场那个模板
+        只有 105×91，放大 6 倍显示，偏 8 px 就是肉眼一眼能看出的一圈）。
+根因  : 两条叠在一起：
+        ① 画轮廓用的"参考点"取错了。形状模板的轮廓坐标是相对坐标，画之前
+           必须按"模型原点在图像里的位置"平移。本工程建模板走的是
+           create_scaled_shape_model_xld，_xld 版本的模型原点 = 边缘 XLD 的
+           外接框中心，而 get_shape_model_origin 对它恒返回 (0,0)，拿不到。
+           上一版兜底时用**模板 ROI 的外接框中心**顶替，只要 ROI 里有大片没有
+           边缘的区域（清除涂抹后整幅都有干扰，或涂抹排除后只剩局部），两者
+           就差几个到十几个像素 —— 探针实测同一张图差 (0.5, 8.7) 像素。
+        ② 画轮廓时丢了匹配的缩放。只做了平移+旋转，没带 find 返回的 Scale；
+           最小/最大比例是 0.9 / 1.1 时，一旦以 0.9 命中，轮廓就和实物差一圈。
+改动  : 01Main\VM.Start\Common\Find.cs
+        新增 CreateModelFromXld(edges, param, ref model)：用调用方提好的 XLD
+        直接建形状模板，省掉重复 EdgesSubPix；参数与 REnum 映射与原 CreateModel
+        的形状模板分支完全一致。
+        01Main\VM.Start\Services\SolutionInfo.cs
+        Coord_Info 增加 Scale 字段与只读属性 ScaleOrOne（取不到或为 0 时按 1 用，
+        老方案反序列化后该字段是 0，不会把轮廓缩成一个点）。
+        02Plugins\002检测识别\Plugin.Matching 与 Plugin.Matching1 的 EditViewModel：
+        · 建模板前自己提一次 EdgesSubPix，用它的**外接框中心**记成
+          _modelRefRow / _modelRefCol（这才是模型原点在图里的真实位置）；
+        · 新增 BuildContourAt(row, col, phi, scale) 统一画轮廓，缩放用
+          HomMat2dScaleLocal —— 先缩放再摆位；用 HomMat2dScale 是整体后缩放，
+          会把匹配位置一起缩掉（实测 (100,200) 会被缩成 (90,180)）；
+        · 匹配位置偏离 _modelRef 超过 图像短边×15%（且不小于 8 px）时判定匹配
+          飘了，轮廓退回按 _modelRef 画并记一条 Warn，保证【重新学习】后界面上
+          的轮廓一定贴着实物。
+        运行时画结果轮廓的三处（MatchingViewModel / Matching1ViewModel /
+        EditOutSideViewModel）也一并带上 Scale，NCC 灰度模板跳过（没有 shape 轮廓）。
+验证  : 探针（HALCON 20.11，合成图 + 真实 Find 代码路径）：
+        · 按 XLD 外接框中心平移轮廓，与实际边缘 bbox 差 0.00 px；
+        · 走 Find.CreateModelFromXld + Find.FindModel 再画轮廓，最大边界偏差
+          0.17 px（旧写法用 ROI 中心，col 方向固定偏 8.7 px）；
+        · 强制 scale=0.9 后轮廓中心仍在匹配位置，偏差 0.07 px（位置没被缩走）；
+        · 小模板 106×92、金字塔 1/2/3 层自匹配全部 score 0.997、偏差 0.00 px，
+          排除"模板太小 / 层数太高"这条嫌疑。
+        主程序 0 error，两个插件各 0 error。
+验收  : [待现场确认] 【编辑模板】→【清除涂抹】→【重新学习】，绿色轮廓贴在实物
+        边缘上，不再整体偏出一圈；涂抹状态下重新学习同样贴合。
+备注  : 本项改了主程序（Coord_Info 加字段、Find 加方法），插件用到新字段，
+        必须主程序与插件整体替换，不能只拷 Plugin.Matching.dll。
+
+================================================================================
+39  【模板匹配】多目标匹配的缩放上限被写成下限（运行时恒按 0.9 缩小再找）    2026-12-09
+================================================================================
+现象  : 最小比例填 0.9、最大比例填 1.1，运行时匹配却总按 0.9 去对；工件实际
+        大小接近 1.0 时分数偏低，卡在最小分数附近的目标会漏匹配，结果轮廓也
+        比实物小一圈。
+根因  : 01Main\VM.Start\Common\Find.cs 的 FindModels（运行时走的就是这条多目标
+        接口）调 FindScaledShapeModel 时，第二个缩放参数误写成 param.MinScale，
+        缩放区间被压成 [0.9, 0.9]，等于强制把模型缩小 10% 再去找。
+        单目目标 FindModel（编辑窗口用的那条）写的是 param.MaxScale，所以只有
+        运行时结果不对，编辑窗口看不出来。
+改动  : 该参数改为 param.MaxScale；同时把 FindModels 的 Scale 一并写进
+        Coord_Info（原本只填 Y/X/Phi/Score，Scale 丢掉后画轮廓只能按 1.0）。
+验证  : 探针同一张图、同一模型跑 FindModels：返回 Scale=1.0000（改前恒 0.9），
+        位置与单目标 FindModel 一致（偏差 0.17 px），画出的轮廓与边缘重合。
+验收  : [待现场确认] 工件放在正常位置跑一次，匹配分数应比改前提高（原来按 0.9
+        硬缩）；最小比例 0.9 / 最大比例 1.1 时，结果轮廓与实物同尺寸。
+备注  : 同第 38 项，属主程序改动，随全量包整体替换。
+
+################################################################################
+#  第一部分补录  图像显示类（第 40 项）
+################################################################################
+
+================================================================================
+40  【图像显示】缩放软件窗口时主界面图像变形 / 不按图像自身比例缩放    2026-12-10
+================================================================================
+现象  : 把软件窗口拉宽、拉高（含最大化、还原、拖分割条改变图像区大小）之后，
+        主界面【视觉图像】里的工件变形 —— 圆孔成椭圆、正方形变长方形；
+        或者图像大小不随窗口变化，窗口放大后图像仍那么小、只是多露出空白。
+根因  : HALCON 是把 part（当前可见的图像矩形）**非等比**铺满整个窗口的：
+        part 的宽高比与窗口宽高比不一致时，图像必定被拉长或压扁。
+        旧逻辑只在"从未手动缩放 / 平移过"时才在 resize 后按新窗口重算 part；
+        用户滚过一次滚轮或拖过一次图像就有了视图快照，此后每帧送图都按快照
+        把同一个矩形恢复回来 —— 窗口宽高比变了、矩形没变，HALCON 于是一直
+        把它拉满新窗口。
+        探针实测：874×651 窗口显示 2448×2048 的图，留边 part 2748×2047
+        （宽高比 1.343 = 窗口 1.343，正常）；滚轮放大 1.25 倍后把窗口拉成
+        1400×520，part 仍停在 3435×2559（1.342），而窗口已是 2.917 ——
+        图像被横向拉伸 117%，正是现场看到的变形。
+改动  : 03ThirdPartyDll\VM.Halcon\Model\HWndCtrl.cs
+        · 新增 FitVisibleWidth：整幅图"适应到某个窗口尺寸"所需的可见宽度，
+          与 ResetWindowCore 的留边公式完全一致（宽窗口按高度铺、窄窗口按宽度铺）；
+        · AdaptRectToWindow 改为以「整图适应窗口」为换算基准：
+          k = 新窗口的整图适应尺寸 / 旧窗口的整图适应尺寸，可见范围按 k 等比缩放，
+          宽高比锁定成新窗口比例。效果是——窗口放大图像跟着放大、窗口拉扁图像
+          跟着变扁，而**宽高比始终等于图像自身比例**；整图视图换算完就等于
+          重新"适应图片"（完整留边可见，不裁切），手动放大过则保留同一放大倍数；
+          （上一版按"屏幕像素密度不变"换算，不变形但图像大小不跟窗口走，
+            所以这次换成以适应尺寸为基准。）
+        · FitCurrentViewToWindow：resize 之后 / 每帧刷图都调，窗口没变时两次
+          整数比较立即返回；换算完同步刷新快照的窗口尺寸 _snapWinW/_snapWinH，
+          避免下一帧恢复时把同一份缩放乘两遍（画面会突然跳大）；
+          换算不出来（窗口拉成极长条）退回「适应图片」，绝不停在拉伸状态；
+        · ResetWindowCore / RestoreUserViewCore：记录并按新窗口换算视图，
+          窗口尺寸还取不到时挂 _needFitWhenSized，拿到真实尺寸再算一次。
+        03ThirdPartyDll\VM.Halcon\ViewWindow.cs
+        · displayImage（主界面 / 模块窗口每帧送图）、displayImageWithoutFit
+          （连续预览）、TryResetWindowImageOnResize（UI 线程 resize）三处都调
+          FitCurrentViewToWindow；交互中（拖拽 / 刚滚过滚轮）那条分支也补一次。
+验证  : 探针（真实 VMHWindowControl + VM.Halcon 代码，2448×2048 合成图，含圆与网格）：
+        · 864×641   → 图像显示 767×641，按高度铺满，part 宽高比 1.348 == 窗口；
+        · 1390×510  → 图像显示 610×510，比例仍 1.196（= 图像原比例），整图完整可见；
+        · 810×990   → 图像显示 811×678，按宽度铺满，整图完整可见；
+        · 1290×750  → 图像显示 897×751；还原 864×641 又回到 767×641（可逆）；
+        · resize 后连送 3 帧图，视图保持，没有被快照打回；
+        · 滚轮放大 1.25 倍后 resize：放大倍数保留（相对整图适应恒 1.41 倍），
+          宽高比随窗口，圆仍是圆。
+        每种窗口下 part 宽高比与窗口比例偏差 ≤ 0.1%，主程序 0 error。
+验收  : [待现场确认] 拉宽 / 拉高 / 最大化 / 还原、拖分割条改图像区大小，
+        主界面图像始终按图像自身比例显示（圆孔不变椭圆），并跟着窗口一起
+        放大缩小；先滚轮缩放再拉窗口同样保持比例，且不会跳回整图。
+备注  : 改的是公共库 VM.Halcon.dll，按约定出全量包，各机台整体替换 00Exe 目录
+        （不要只拷 VM.Halcon.dll，包内其余文件与主程序版本是配套的）。
+
+
+################################################################################
+#  软件功能类追加（第 41 项）
+################################################################################
+
+================================================================================
+41  【主机配方】/【上料配方】切换配方后不写 PLC、不弹切换提示    2026-12-11
+================================================================================
+现象  : 切换配方后第一次运行时，主机配方模块没有把参数写进 PLC，也不弹
+        「当前规格…」切换确认窗；再切一次同一配方就正常了。
+        循环运行时主界面节点还会反复显示「运行中 + 21174ms」这种明显
+        偏大的耗时（实际模块只跑 1 ~ 2ms）。
+根因  : 切换方案时 Solution.LoadCommunacation() 先同步 DisConnectAll()，
+        再用 Task.Run 后台 Connect()。这段窗口里流程跑到配方模块，
+        PLC 驱动 Read 在未连接 / 读失败时不抛异常，只返回空 List
+        （CommunaBase.Read 第一句就是 new List<object>()）；原 PLCRead
+        直接取 varResult[0]、varResult[1] 拼 64 位规格号，于是抛
+        ArgumentOutOfRangeException，被 ExeModule 的 catch 吞掉，整段
+        「写 PLC + 弹提示 + ChangeModuleRunStatus」全部跳过。
+        第一次没写进去，PLC 里仍是旧号；第二次重连完成后读到旧号，
+        判定「不相等」→ 正常切换 —— 所以「第二次就好了」是必然。
+        另外规格号相等的分支什么都不做，而 Project.ExecuteCore 每轮先把
+        Status 置 Running，ElapsedTime 又只有 ChangeModuleRunStatus 会写，
+        于是节点永远停在「运行中 + 上一轮耗时」，看着像反复跑很久。
+改动  : 02Plugins\013测试工具\Plugin.PlcFormula\ViewModels\PlcFormulaViewModel.cs
+        02Plugins\013测试工具\Plugin.FeedFormula\ViewModels\FeedFormulaViewModel.cs
+        · PLCRead 改为 TryReadWorkNumber：读之前不信任返回值，读之后判
+          varResult != null 且 Count >= 2、两个元素都是 int 才拼号；
+          读不到重试 3 次（0 / 150 / 300ms），仍失败则本轮跳过。
+        · 新增内存字段 _lastConfirmedPlcWorkNumber，区分两种「读不到」：
+          上次读到的号 == 当前号 → PLC 里内容本来就是对的，只是通讯断了，
+            节点变红 + 限流日志，不弹窗（后续读写 PLC 的模块会报故障）；
+          号不等或启动后从未读到 → 确实有配方切换没落地，连续 10 秒
+            读不到就弹窗，之后每 10 秒重复提醒一次，直到 PLC 恢复；
+          上料配方额外以 Solution.FirstExecution 判断「刚加载必写一次」。
+        · 弹窗文案明确写「当前配方【未切换】」，并说明确认后流程继续跑、
+          PLC 连上后自动完成切换；读不到时状态为 NotRun（灰）/ NG（红），
+          绝不再伪装成绿色 OK。
+        · 读成功时保留 _lastNotReadyWarnTime，只清失败计时，修掉网络抖动
+          「通一次就重置、再断立刻弹」导致 10 秒限流失效的问题。
+        · 规格号相等分支补 SyncRunState(OK)，刷新状态与耗时（不走
+          ChangeModuleRunStatus，避免每轮刷 Info 日志），消除冻结的旧耗时。
+验证  : 编译 RC = 0；00Exe 内 6 个易被 Clean 的文件（VM.Start.exe.config、
+        NLog.config、VM.ico、VM.Start.pdb、x64/x86 的 SQLite.Interop.dll）
+        均在；主程序未重编（build_plcformula.cmd 补了
+        /p:BuildProjectReferences=false，VM.Start.exe 时间戳未变）。
+        读失败路径由「索引越界 + Error 堆栈」改为「限流日志 + 可见状态」，
+        不再产生 ArgumentOutOfRangeException。
+验收  : [待现场确认]
+        · 连切两次不同规格配方，第一次就弹切换确认窗、PLC 规格号被写入；
+        · 切配方瞬间 PLC 还在重连（10 秒内）：节点短暂灰、不弹窗，随后自动补上；
+        · 切配方时拔网线：10 秒后节点变红并弹「配方未切换」，之后每 10 秒
+          重复一次；插回网线后下一轮自动完成切换；
+        · 稳定生产时拔网线（号本来一致）：节点变红但不弹窗，只在 Info 日志
+          留限流的「PLC 通讯异常」提示；
+        · 循环运行稳定后，主机配方节点不再显示上一轮的超长耗时。
+备注  : 只改了两个插件 DLL；本全量包内已是最终版，各机台整体替换
+        00Exe 目录，不要与当天以增量形式发过的中间版本混用。
+
+################################################################################
+#  软件功能类追加（第 42 项）
+################################################################################
+
+================================================================================
+42  【主机配方】节点耗时冻结 / 串味：显示 35342523ms 这类脏值    2026-12-11
+================================================================================
+现象  : 切换配方后，主机配方节点长期显示「运行中 + 35342523ms」（约 9.8
+        小时），而同一轮 Info 日志里明明是「耗时 27694ms」；隔天再看仍是
+        这个数，与实际执行时间无关。日志里还出现 4 个采集图像模块同时报出
+        完全相同的 70367ms —— 不同模块不可能在同一毫秒恰好跑出同一个耗时。
+        同一台设备上，停在普通模式时该节点显示 1ms（正常），一切到急速模式
+        就回到 35342523ms 并整行变绿，一个字节都不变。
+根因  : 四个独立缺陷叠加，都指向「界面显示的耗时不是这个模块自己的」：
+        1) ModuleBase.Stopwatch 标了 [ShallowCopy]，Clone() 时直接复制引用。
+           「复制流程」「粘贴模块」出来的模块共用同一个计时器实例，一个
+           模块 Restart 就把别人的计时清零，Stop 时又把自己累计很久的值
+           写进自己的 ElapsedTime —— 耗时互相串味，于是出现 9.8 小时这种
+           不可能是单次耗时的数。
+        2) Project.ExecuteCore 每轮无条件把 Status 置 Running，而 ElapsedTime
+           只有 ChangeModuleRunStatus 会写。被禁用（IsUse=false）的模块
+           根本不会调到 ExeModule()，于是永久停在「运行中 + 上一轮耗时」，
+           看起来像一次永远跑不完的模块。
+        3) ProcessView.UpdateStatus 用 ItemContainerGenerator.ContainerFromItem
+           遍历可视化树：TreeView 有虚拟化，容器未生成时返回 null 就 continue，
+           该节点连同整棵子树被跳过，findNote 为 null 时直接 return —— 界面
+           永远停在 ModuleNode 构造时从方案文件里读出的旧状态 / 旧耗时。它
+           还靠「模块名 + ProjectID」匹配，流程里有同名节点时会认错对象。
+           ClearStatus 只清顶层节点，条件分支 / 循环里的子节点清不到，会残留
+           上一轮的状态与耗时。
+        4) 急速模式把界面刷新整段跳过：ExecuteCore 里 UpdateStatus 与
+           ModuleOutChangedEvent 都被 if (!QuickMode) 包住。而切配方后软件
+           默认就进急速模式（工具栏「循环运行」里置 QuickMode=true），于是
+           流程栏从那以后一次都不刷新 —— 行底色停在最后一次刷新时的「运行中」
+           绿色，耗时停在那一刻的值。所以 35342523ms 根本不是本轮算出来的，
+           是界面压根没再刷过；同一台机切回普通模式立刻显示 1ms 即铁证。
+           此外 ModuleParam.ElapsedTime / Status 都没有 [NonSerialized]，会被
+           BinaryFormatter 一起写进配方文件：旧版共享计时器留下的脏值就这样
+           跟着配方走，升级 DLL 后每次加载仍原样显示 —— 它是文件里存着的值，
+           不是算出来的。
+改动  : 01Main\VM.Start\Core\ModuleBase.cs
+        01Main\VM.Start\Services\Project.cs
+        01Main\VM.Start\Views\Dock\ProcessView.xaml.cs
+        01Main\VM.Start\MainViewModel.cs
+        · 摘掉 Stopwatch 属性上的 [ShallowCopy]：Clone 走 DeepCopy，_Stopwatch
+          因 [NonSerialized] 在拷贝里为 null，由 getter 各自新建，互不影响。
+        · 每轮状态改为 Status = IsUse ? Running : NotRun，禁用的模块显示
+          「未执行」，不再伪装成永远跑不完。
+        · GetTreeNode 改为直接遍历数据源 TreeSoureList，用 ModuleInfo.ModuleParam
+          引用相等匹配：不依赖可视化树（不会因虚拟化被跳过），也不会因重名
+          节点认错对象。
+        · ClearStatus 递归清理子节点。
+        · 急速模式不再整段跳过界面刷新：改为按 120ms 限频（QuickModeUiRefreshMs）
+          刷新节点状态与输出参数。急速模式一轮可能只有几毫秒、几十个模块，
+          不限频会把 UI 消息队列刷爆、反而更卡；限频后既跟得上真实耗时，又
+          不拖慢流程。
+        · OpenSolution 加载完配方后调用 ResetSolutionRuntimeState：把每个模块的
+          ElapsedTime 归零、Status 复位为 NotRun。配方文件不再带着上一次的运行时
+          状态显示，流程栏一律从「未运行 / 0ms」起步，真实耗时由本轮跑完写入。
+验证  : 编译 RC1 = 0 / RC2 = 0（VM.Start + Plugin.YoloCls）。
+        00Exe 内 6 个易被 Clean 的文件（VM.Start.exe.config、NLog.config、
+        VM.ico、VM.Start.pdb、x64/x86 的 SQLite.Interop.dll）均在；插件名单
+        78 个 DLL，与上一版一致。
+        与上一版包逐文件比对 MD5：只有 VM.Start.exe 真正变化
+        （a9c824b7 → ae11eeaf，2,199,628 字节），VM.Halcon.dll、Plugin.YoloCls.dll、
+        EventMgrLib.dll 等全部一致 —— 本次为纯主程序改动，公共库未动。
+验收  : [待现场确认]
+        · 普通模式与急速模式下，主机配方节点都显示本轮真实耗时（毫秒级），
+          不再停在 35342523ms；
+        · 急速模式下流程栏仍能看出「当前在跑哪个模块」，不会整行常年绿色；
+        · 切配方后流程栏从 0ms / 未运行起步，跑一轮后填入真实耗时；
+        · 复制流程 / 粘贴模块后，各节点耗时互不影响（不再出现多个模块
+          报出同一毫秒的相同耗时）；
+        · 被禁用的模块显示「未执行」，不停在「运行中」；
+        · 折叠过、滚动过的树节点，状态与耗时仍能正常刷新。
+备注  : 本次变更含主程序，各机台必须整体替换 00Exe 目录，不要只覆盖 Plugins。
+
+################################################################################
+
+================================================================================
+43  【相机设置】从「设备状态」首次进入，相机列表空白（相机不显示）    2026-12-11
+================================================================================
+现象  : 主界面「设备状态」面板双击相机节点进入「相机设置」，相机列表为空、
+        右侧图像区全黑；而此时设备状态面板里明明列着 yidong/x1/x2/x3/x4 五台
+        相机（图标为绿），PLC 等其它设备也都在。改用工具栏「相机设置」按钮进入
+        则五台相机与连接状态全部正常。若先走一次工具栏入口，再从「设备状态」
+        进入也正常 —— 表现为「首次不行、走一次别的入口之后就一直正常」。
+根因  : CameraSetView 是单例窗口，它的 DataContext 没有任何一处兜底，只靠
+        调用方手动赋值，而两条入口只有一条赋了：
+        1) Views\CameraSetView.xaml.cs 构造函数里原本那句「设置 DataContext」
+           被注释掉了，XAML 里全是 {Binding ...}，没有 DataContext 就什么都绑
+           不上，列表因此空白、图像区也拿不到相机。
+        2) 全工程只有工具栏分支赋了值：MainViewModel.cs 里 case "CameraSet"
+           先 CameraSetView.Ins.DataContext = Solution.Ins.CameraSetViewModel
+           再 ShowDialog。
+        3) 「设备状态」双击相机节点走的是 DeviceStateView.xaml.cs 里的
+           CameraSetView.Ins.ShowDialog()，直接裸调，没有赋 DataContext；
+           CameraSetViewModel 内部打开该窗口时同样是裸调。
+        4) 窗口 OnClosing 里 e.Cancel = true 后 Hide()，实例永不销毁，DataContext
+           一旦被工具栏入口赋上就一直残留 —— 这正好解释「先走一次工具栏、之后
+           从设备状态进也正常」这个看似矛盾的现象。
+        设备状态面板自身读的是 CameraSetViewModel.Ins.CameraModels，与窗口
+        DataContext 无关，所以面板能列出五台相机、弹窗却是空白。
+改动  : 01Main\VM.Start\Views\CameraSetView.xaml.cs
+        · DataContext 改由 Ins 属性统一保证：访问 CameraSetView.Ins 时若
+          DataContext 不是当前 CameraSetViewModel 就赋上（ReferenceEquals 判断，
+          幂等，可重复执行）。任何入口只要通过 Ins 拿窗口，就不会再空绑。
+        · 构造函数只保留 InitializeComponent，不在实例化阶段取 ViewModel，
+          避免与窗口单例的静态初始化顺序纠缠。
+        · 同类三个窗口（LaserSetView / HardwareConfigView / CommunicationSetView）
+          本来就在构造函数里设置 DataContext，不受影响、无需改动。
+验证  : 编译 RC1 = 0 / RC2 = 0（VM.Start + Plugin.YoloCls）。
+        00Exe 内 6 个易被 Clean 的文件（VM.Start.exe.config、NLog.config、
+        VM.ico、VM.Start.pdb、x64/x86 的 SQLite.Interop.dll）均在；插件名单
+        78 个 DLL，与上一版一致。本次改动含主程序，故出全量包。
+验收  : [待现场确认]
+        · 冷启动后不经过工具栏，直接从「设备状态」双击相机节点进入，相机列表
+          应正常显示全部相机与绿色连接状态；
+        · 工具栏入口、两种入口任意顺序交替进入，结果一致；
+        · 切换方案后再次从「设备状态」进入，列表为当前方案的相机。
+备注  : 本次变更含主程序，各机台必须整体替换 00Exe 目录，不要只覆盖 Plugins。
+
+################################################################################
+
+================================================================================
+44  【总线通讯】切换配方后单台 ModbusTCP 永久断开，不会自动重连    2026-12-11
+================================================================================
+现象  : 切换配方后，通讯设置「总线通讯」页签里某一台 ModbusTCP（如 ModbusTCP3）
+        变为 Off，主界面设备状态里对应设备也变红；手动点一次开关立即连上，之后
+        一直正常。现场反映「以前是有自动重连的」，但这一次不会自己恢复，只能人
+        工点一次。
+根因  : PLC 的自动重连靠每台设备自己的 1 秒看门狗线程，重连条件是「AutoReconnect
+        开着 + 曾经请求过连接 + 不是手动断开」。切换配方把这条链断在了第 4 步：
+        1) 切换配方 / 加载方案走 LoadCommunacation()（Solution.cs）或
+           EPlcManager.SetList()，两者都是同一套动作：先对每台设备
+           StopHealthWatch() + DisConnect()，再在后台 Task.Run 里逐个 Connect()。
+        2) Connect() 开头会调 MarkConnectRequested()，把「请求过连接」置 true、
+           「手动断开」置 false —— 注释明确写着「本次失败也没关系，设备恢复后
+           看门狗会自动重连」。
+        3) 但 VmModbusTcp / VmMcNet 的 Connect 只在成功分支调 StartHealthWatch()；
+           失败分支（连接返回失败、以及异常）只置 IsConnected=false 并记日志，
+           没有启动看门狗。
+        4) 于是切换那一刻该设备若尚未就绪（PLC 端旧连接还没释放、刚上电、网线
+           没插、超时），首次连接失败 → 看门狗线程已被 DisConnectAll 停掉又没重
+           新拉起 → 没有人再去读「请求过连接」这个标记 → 该设备永久停在断开，
+           直到人工点一次开关。
+        5) 手动点开关走的是同一个 Connect()，这一次成功就 StartHealthWatch()，
+           所以「手动能连上、连上后一直正常」，与现象完全对应。
+        对照：自由通讯 ECommunacation.Connect() 是在方法末尾无条件
+        StartHealthWatch()，同样场景不受影响 —— 说明 PLC 侧这套逻辑是从它抄
+        过来时漏了失败分支这一处。
+改动  : 01Main\VM.Start\Communication\PLC\Impl\VmModbusTcp.cs
+        01Main\VM.Start\Communication\PLC\Impl\VmMcNet.cs
+        01Main\VM.Start\Communication\PLC\1、CommunaBase\CommunaBase.cs
+        · 两个驱动的 Connect 失败分支（含异常分支）补上 StartHealthWatch()：首次
+          没连上也要把看门狗跑起来，之后每 2 秒自动重试（间隔受 Connect 超时
+          0.3~2 秒限制，实际约 2~4 秒一次），设备一就绪即自动恢复，不用人点。
+        · 看门狗加「代次」：Stop 之后旧线程可能还在 1 秒 Sleep 里没醒，此时又被
+          Start（切换配方正是 Stop→Start 快速交替），旧线程醒来看到运行标志已
+          恢复 true 就不会退出 —— 每切一次配方多留一个看门狗线程，越切越多。
+          现在非最新一代的线程自行退出，与自由通讯 HealthWatchLoop(generation)
+          的写法保持一致。
+验证  : 编译 RC1 = 0 / RC2 = 0（VM.Start + Plugin.YoloCls）。
+        00Exe 内 6 个易被 Clean 的文件（VM.Start.exe.config、NLog.config、
+        VM.ico、VM.Start.pdb、x64/x86 的 SQLite.Interop.dll）均在；插件名单
+        78 个 DLL，与上一版一致。本次改动含主程序，故出全量包。
+验收  : [待现场确认]
+        · 人为让一台 ModbusTCP 在切换配方时连不上（如先断其网线再切配方）：日志
+          出现一次连接失败，之后每 2~4 秒重试，网线插回后自动变 On，无需手动点；
+        · 正常切换配方后，不再出现一直 Off 的总线通讯设备；
+        · 连续切换多次配方后，PLC 掉线（拔网线）仍能自动恢复，且任务管理器里
+          该进程线程数不随切换次数增长。
+备注  : 本次变更含主程序，各机台必须整体替换 00Exe 目录，不要只覆盖 Plugins。
+
+################################################################################
+
+================================================================================
+45  【相机设置】单次采集弹「程序异常」：未观察的后台 Task 异常    2026-12-11
+================================================================================
+现象  : 相机设置界面点「单次采集」，弹出「程序异常！请截图保存并反馈」，异常
+        类型 AggregateException，异常信息「未通过等待任务或访问任务的 Exception
+        属性观察到任务的异常。因此，终结器线程重新引发了未观察到的异常」。
+        同一台相机点「连续采集」正常出图；此前版本单次采集可用。
+        现场 Error 日志（2026-12-11 16:43:39，另一台设备）堆栈为
+        TaskScheduler.PublishUnobservedTaskException =>
+        App.TaskScheduler_UnobservedTaskException => Logger.GetExceptionMsg，
+        直接证明异常确实是「未观察的 Task 异常」，走的正是全局兜底这条链路。
+根因  : 四条叠加，核心是「后台任务抛了异常，但没有人接」：
+        1) CameraSetViewModel.ButtonOperateCommand 的 SingleAcq 分支用
+           Task.Run 起后台任务，任务内直接写 CameraSetView.Ins.mWindowH.Image。
+           该控件是 WinForms 的 VMHWindowControl，Image 的 setter 内部要
+           this.Invoke 回到 UI 线程；窗口句柄未创建、控件已释放、或 UI 线程
+           正忙时会抛 InvalidOperationException / ObjectDisposedException，
+           而 setter 自身没有 try/catch。
+        2) 这个 Task 既没有 try/catch，也没有 await、ContinueWith，更没有人
+           读它的 .Exception —— 一旦抛出就成为「未观察的 Task 异常」，要等
+           GC 回收该 Task 时才由终结器线程重新抛出。所以弹窗时机与点按钮之间
+           没有稳定因果：同一台机可能点十次都不报、第十一次报，表现为
+           「时好时坏」「之前是好的」，与相机本身无关。
+        3) 全局 TaskScheduler_UnobservedTaskException 只写日志，没有
+           e.SetObserved()，异常继续升级到 AppDomain.UnhandledException，
+           才弹出截图里那个「程序异常」框。
+        4) Logger.GetExceptionMsg 只打外层 ex.Message。而这里的异常永远是
+           AggregateException，它的 Message 是一句固定说明、StackTrace 与
+           Source 均为空，真实异常的「类型 + 消息 + 堆栈」全在 InnerExceptions
+           里。不展开内层，日志等于什么都没记 —— 现场那份日志只有【异常信息】
+           一句固定文案，【堆栈调用】【异常源】都是空的，事后根本无法定位到
+           具体是哪个 Task。这一条正是本项「查不出是哪个 Task」的直接原因。
+        对比：连续采集走 System.Windows.Forms.Timer 的 Tick 回调，本来就在
+        UI 线程执行，不存在跨线程写控件，所以一直正常 —— 这正是「单次报错、
+        连续正常」的原因。
+        附带缺陷：cam.EventWait.WaitOne() 没有超时，相机软触发不回图时会永久
+        挂住线程池线程，每点一次泄一个线程。
+改动  : 01Main\VM.Start\ViewModels\CameraSetViewModel.cs
+        01Main\VM.Start\Common\Provide\Logger.cs
+        01Main\VM.Start\App.xaml.cs
+        · SingleAcq：先用局部变量锁定本次要采的相机（原来在任务内部反复读
+          SelectedCameraModel，采集途中切选中项就会采错相机）；后台任务只负责
+          取图，全程 try/catch；EventWait.WaitOne 加 3000ms 超时，超时写 Warn
+          日志提示「未收到图像」；取到的图先复制一份，经 Dispatcher.BeginInvoke
+          投递到 UI 线程再赋给控件，控件已释放则释放图像并跳过。
+        · 连续采集 Tick 加 try/catch：相机断线/取图失败时记日志并停止连续采集，
+          不再让 Timer 回调的异常冒到 DispatcherUnhandledException 把界面弹成
+          「程序异常」。
+        · TaskScheduler_UnobservedTaskException 补 e.SetObserved()：任何漏网的
+          未观察后台异常只进日志，不再升级为弹窗；调用处同时改传
+          ShowDialog=false，后台异常不再 Growl 打断操作员。
+        · Logger 新增 AppendInnerExceptions / AppendOne：递归展开 InnerExceptions
+          （最多 8 层），逐个写出类型全名、消息、源、堆栈；AggregateException
+          有多个内层异常时按 1..n 编号全部列出。以后同类问题日志会直接指到
+          抛出的方法名与行号，不必再靠推演。
+验证  : 编译 RC1 = 0 / RC2 = 0（VM.Start + Plugin.YoloCls）。
+        00Exe 内 6 个易被 Clean 的文件（VM.Start.exe.config、NLog.config、
+        VM.ico、VM.Start.pdb、x64/x86 的 SQLite.Interop.dll）均在；插件名单
+        78 个 DLL，与上一版一致。
+        VM.Halcon.dll 未变（b2795692950ce3c22c24c27bc46f8690），仅 VM.Start.exe
+        变化（93eb676021ce71a0c3367f2bfd7beaa4，1,997,824 字节）。
+        已确认新方法进入程序集元数据（AppendInnerExceptions / AppendOne）与
+        字符串常量「内部异常」。
+验收  : [待现场确认]
+        · 相机设置界面连续点「单次采集」多次，不再弹「程序异常」，图像正常刷新；
+        · 断开相机 / 拔网线后点「单次采集」：约 3 秒后日志出现「单次采集超时」，
+          界面不弹异常框；
+        · 单次采集与连续采集交替使用，画面不会被后台线程写花、不残留上一张图；
+        · 采集途中切换相机选中项，图像不会显示到另一台相机上。
+        · 若再出现后台异常，日志里应出现「【内部异常 1】」及具体类型与堆栈，
+          可直接据此定位到代码行。
+备注  : 本次变更含主程序，各机台必须整体替换 00Exe 目录，不要只覆盖 Plugins。
+
+
+################################################################################
+#  软件功能类追加（第 46 ~ 51 项，2026-12-15）
+################################################################################
+
+================================================================================
+46  【模板匹配】支持多模板识别（最多 4 个模板，各自学习框/参数/防干涉）    2026-12-15
+================================================================================
+现象  : 现场一条流程需要同时识别 1 ~ 4 种不同产品/特征，以前一个模板匹配模块只能
+        学一个模板；新增模板后切回模板 1，模板预览图、轮廓或参数被覆盖/串味，
+        不同模板之间的防干涉区域也会互相影响。
+根因  : 模块内大量字段是"模块级单份"：学习框在 RoiList 里只有一个 key、ModelImage /
+        模型原点 / 涂抹区 / OutImage / TemplateFullImage / 防干涉区都只有一份；
+        匹配参数与界面编辑缓冲混在旧字段里；另外序列化流中若出现旧版本不认识的
+        新类型会直接 Cannot find type，整个配方读不进来。
+改动  : 02Plugins\002检测识别\Plugin.Matching（原地改造，不新增插件）
+        · 模板列表：新增/复制/删除/启用，最多 4 个（模板 1 恒存在，列表只显示已
+          新增或已学过的模板）；切模板不影响其他模板。
+        · 每模板独立参数：金字塔层级、精细程度、梯度阈值、最小对比度、角度范围、
+          缩放范围、极性、匹配分数、贪婪度、最大重叠、匹配个数等；新建模板套用现场
+          惯用默认值（金字塔 3、正常、40-20、对比度 0、180~-180、1:1、局部不一致、
+          分数 0.5、贪婪 0.5、重叠 0.1、个数 3、超时 5000），新增/复制沿用模板 1。
+        · 每模板独立学习框几何、模型原点、涂抹区、防干涉区域（区域用行程编码存进
+          JSON，不把 HObject 写进配方）、预览图与轮廓快照、预览裁剪源。
+        · 跨模板去重参数上界面并进配方：`CrossTplDedupMode`（int，默认 1=启用，
+          2=停用）+ `CrossTplDedupRadiusCoeff`（默认 0.5）；不同模板命中同一目标时
+          只保留分数更高的一个，同模板内部仍由「最大重叠」控制。
+        · 序列化兼容：旧字段仍是模板 1 的唯一真实来源（老配方逐元素一致）；新增
+          `HHandle[] TplModels` / `string[] TplNames` / `string TplConfigJson` 全是
+          旧版本认识的类型；JSON 内枚举存 int、点集/掩膜/干涉区用平行 int[] 行程
+          编码、HObject/HHandle 不进 JSON；老配方自动提升已有模板，180/-180 角度
+          范围统一归一化。
+        · 输出：结果表加「模板」列；AddOutputParams 末尾追加「模板索引」int[]，
+          原有 11 个参数名/类型/顺序不变；防干涉按命中模板各用自己区域。
+验证  : 编译 RC=0；RegressionTool verify 最终 93 PASS / 0 FAIL（含模板 JSON 往返、
+        BinaryFormatter 往返、旧字段镜像、单模板兼容、跨模板去重、默认值、
+        180/-180 归一化、真跑 HALCON 干涉区编解码等）；v1 ~ v8 增量包逐版现场试用。
+验收  : [待现场确认] 建 2 ~ 4 个模板分别学习/设参数/设防干涉并执行，确认各模板
+        独立识别、轮廓预览与参数不串；老的单模板配方加载后输出与升级前逐元素一致。
+备注  : 老配方无需重做；模板 2+ 建议逐个点一次【学习】补全模型原点。只改插件 DLL。
+
+================================================================================
+47  【模板匹配】防干涉只在对应模板生效 + 跨模板去重生效（v9）    2026-12-15
+================================================================================
+现象  : 最后编辑的防干涉区域会在图像中识别到的所有模板轮廓上生效；跨模板去重
+        看起来没有任何效果，多模板匹配到同一目标时结果没有合并。
+根因  : ① 防干涉窗口的 `EditOutSideViewModel.MathCoord` 是共享控件字段，编辑模板 2+
+        时 FindModel 改写它、关闭时未还原；模板 1 执行 CheckInterference 仍拿它当
+        锚点，于是模板 1 的区域按最后编辑的模板摆放；模板 2+ 打开时没清上一模板的
+        `contour_xld`，CommitInterference 又经 ActiveRegion 回退，区域会串到别的模板。
+        ② 老配方 `DedupRadius` 全为 0，GetTemplateRadius 只给模板 1 兜底，模板 2/3/4
+        半径恒 0 → DedupAcrossTemplates 里 `半径<=0 continue` 把所有跨模板比较跳过。
+改动  : 02Plugins\002检测识别\Plugin.Matching\ViewModels\MatchingViewModel.cs
+        · 打开/关闭防干涉窗口时保存并还原 `MathCoord` 与 `EditingTemplateId`；
+          模板 2+ 预置自己的 OutMath 锚点并清空 contour_xld；
+          CommitInterference 按 tplId 严格分通道（模板 1 只取 FinalRegion，模板 2+
+          只取 EditingRegion，不再经 ActiveRegion 回退）。
+        · 新增 TplParamSet.RadiusFromRoiBox（学习框对角线/2）；CaptureTplRoi /
+          CaptureTemplateOne 写入各模板 DedupRadius；GetTemplateRadius 按各自学习框
+          兜底（模板 2+ 再退形状模板轮廓外接框，模板 1 最后退 RoiList）。
+        · 跨模板去重仍只合并不同模板、距离小于「系数 × 两模板中较小的半径」保留高分。
+验证  : 编译 RC=0；verify 75 PASS / 0 FAIL（新增 [12] 段：模板 2/3 半径兜底后跨
+        模板近点真被合并并保留高分、同模板不判重、远点保留）；增量包已核对 MD5。
+验收  : [待现场确认] 给模板 2/3/4 各设不同防干涉区，在别的模板位置放物体不误判；
+        两模板命中同一目标时只保留一个。老配方里设过防干涉的模板建议重新
+        【防干涉】→ 自动匹配 →【确认】→ 保存一次。
+备注  : 只改插件 DLL，最终并入全量包。
+
+================================================================================
+48  【模板匹配】不点学习显示学习框 / 切模板重开串图 / 保存弹 #4056（v10）    2026-12-15
+================================================================================
+现象  : ① 不点【学习】时图像上仍显示学习框；
+        ② 选模板 3 执行后保存配方，再次打开模板匹配显示的是模板 1 的图 + 模板 3
+          的轮廓线；
+        ③ 不添加防干涉区域直接保存，弹窗「保存失败: HALCON error #4056 ...」。
+根因  : ① ApplyTplRoi 无条件 genRect1 把学习框注册成交互 ROI，非学习状态也画框。
+        ② 保存时 [OnSerializing] 临时把 OutImage/TemplateFullImage 换成模板 1 副本，
+          [OnSerialized] 未还原运行态引用；打开窗口时 Loaded/ShowTemp 仍按旧引用
+          裁剪，图与当前模板轮廓对不上。
+        ③ `new HObject()` 是未初始化句柄，留在可序列化字段 FinalRegion / finalRegion
+          上，BinaryFormatter 序列化时抛 #4056；判空又用 IsInitialized/CountObj 不统一。
+改动  : 02Plugins\002检测识别\Plugin.Matching
+        · 拆出 SyncTplRoiGeometry 只静默更新 RoiList 几何，ApplyTplRoi 仅在
+          IsStudying 时才 genRect1；取消/结束学习调 HideTemplateLearnBox 摘掉交互
+          ROI（保留几何），做到不点学习不显示学习框。
+        · 新增 [OnSerialized] 恢复运行态 OutImage/TemplateFullImage 并释放临时副本；
+          Loaded 走 ShowTemp(true) 并补刷一次；ShowTemp 裁剪源优先使用当前模板自己
+          的整图快照；各模板预览/轮廓/整图快照为运行时缓存、不进配方。
+        · 空区域统一用 GenEmptyObj() 初始化；MatchingViewModel / EditViewModel /
+          EditOutSideViewModel 加 [OnSerializing] 兜底清理未初始化 HObject/HHandle；
+          判「有区域」统一走 HasRegionContent(IsInitialized && CountObj()>0)。
+验证  : 编译 RC=0；verify 82 PASS / 0 FAIL（新增 [13] 段：未初始化 FinalRegion 保存
+        不抛 #4056、非学习状态不加交互学习框、保存钩子恢复运行态图等）。
+验收  : [待现场确认] 打开模板匹配不点学习无学习框，点学习才出现；选模板 3 执行后
+        保存、关软件重开，显示模板 3 自己的图与轮廓；不设防干涉直接保存不弹窗。
+备注  : 只改插件 DLL，最终并入全量包。
+
+================================================================================
+49  【模板匹配】保存后配方打不开（HXLDCont 显示缓存写进配方流，v11）    2026-12-15
+================================================================================
+现象  : 保存配方后重新打开报「The constructor to deserialize an object of type
+        'HalconDotNet.HXLDCont' was not found」；部分现场老配方也打不开。
+根因  : 执行匹配后 ShowHRoi 把 XLD 轮廓放进可序列化的 mHRoi 显示缓存，保存时
+        BinaryFormatter 随 Solution 把 HXLDCont 写进配方流；HALCON 该类型没有
+        反序列化构造函数。BinDeserialize 遇到直接判损坏；另外反序列化后
+        [NonSerialized] `_currentTplId` 的字段初始化器不执行，值为 0，模板 1 分支
+        全部走错。
+改动  : 03ThirdPartyDll\VM.Halcon\Config\HRoi.cs
+        · 加 [OnSerializing] 把 HXLDCont/HXLDPoly/HXLD 的 hobject 临时置 null 不写进
+          流，[OnSerialized] 还原，界面显示不受影响。
+        01Main\VM.Start\Common\Helper\SerializeHelp.cs
+        · BinDeserialize 增加容错反序列化，跳过流中的 HXLDCont/HXLDPoly/HXLD（不跳
+          HImage），读完清理 mHRoi 中坏条目，老损坏配方仍可读取。
+        02Plugins\002检测识别\Plugin.Matching\ViewModels\MatchingViewModel.cs
+        · [OnDeserialized] 复位 _currentTplId = 1、_isStudying = false。
+        RegressionTool 新增 dump/repair 命令：可把已被旧版本写坏的配方重写为干净
+        流；本机桌面 1000206004.vm / .vm.bak 已备份（.corrupt_20261215_bak）并修复。
+验证  : 编译 VM.Halcon / VM.Start / Plugin.Matching 均 RC=0；verify 87 PASS / 0 FAIL
+        （新增 [14] 段：HRoi 序列化流不含 HXLDCont、老流可容错读取、反序列化复位）。
+        修复后配方 HXLDCont 引用为 0，业务参数逐项一致。
+验收  : [待现场确认] 保存配方 → 关软件 → 重开能正常加载；已损坏的老配方用
+        RegressionTool repair 修复后可打开；不点学习无学习框、显示与模板一致。
+备注  : 含公共库与主程序，必须随全量包整体替换 00Exe；老配方无需重做。
+
+================================================================================
+50  【海康相机】帧回调改 HImage 对象池，长时间运行内存不增长    2026-12-15
+================================================================================
+现象  : 海康相机预览 / 连续采集 / 流程连续运行时进程内存持续增长（5472×3648 的
+        Mono8 灰度图每帧约 20MB）。
+根因  : CameraHikVision.ImageCallbackFunc 每帧 `new HImage("byte", w, h, pImage)`
+        分配新图像，旧对象靠 RetireOldImage 延迟两帧 Dispose，GC/终结器回收滞后；
+        转换缓冲 `m_pBufForSaveImage` 固定初始化 78MB。
+改动  : 04Camera\Plugin.CameraHikVision\CameraHikVision.cs
+        · 新增 4 槽位 HImage 对象池（`_imagePool` + `_imagePoolNext` 轮转覆盖写）：
+          Mono8 直通 `slot.GenImage1("byte", w, h, pData)`；RGB 等转换后
+          `slot.GenImageInterleaved(...)` 覆盖写同一槽位，不再每帧新建对象。
+        · 转换缓冲改为按实际帧尺寸按需分配（初始 null）；DisConnectDev 先摘 Image
+          再由 DisposeImagePool 统一释放槽位（避免重复 Dispose）；反序列化重置池。
+验证  : 编译 RC=0；替换 00Exe\Plugins\Plugin.CameraHikVision.dll（27,136 字节，
+        MD5 c1b132367bb4672378232c5585b76f15）；增量包已解包核对并同步。
+验收  : [待现场确认] 海康相机连续预览 / 连续采集 30 分钟内存稳定；断开重连正常。
+备注  : 只改相机插件 DLL，最终并入全量包。
+
+================================================================================
+51  【全局】临时 HObject / HRegion / HXLDCont 显式释放（内存泄漏治理）    2026-12-15
+================================================================================
+现象  : 流程循环执行时私有内存缓慢增长，长时间运行后偏高；部分中间对象等 GC
+        终结器回收，回收时机不可控。
+根因  : 算法中用完即弃的临时对象（ReduceDomain 结果、searchRegion、GenCross /
+        contourXld、涂抹循环的 brush_region_affine、测量临时 image 等）没有显式
+        Dispose，持有到下一次 GC 才释放；本轮按「仅临时对象」审计，不释放长期持有/
+        对外返回/显示缓存/相机图像池等共享对象。
+改动  : 16 个源码文件（Common/Aff、Find、Fit、Meas、VM.Halcon/ShowTool、HWndCtrl、
+        VMHWindowControl、Blob/PerProcessing/CreateROI/Matching/Matching1/ScanEdge
+        等 ViewModel）：
+        · 临时 XLD / region 用 using 或调用后 Dispose；
+        · 算子 out 的中间图（m_SymbolXLDs、IMagereduce、ExpTmpOutVar_0 等）用后释放；
+        · 涂抹循环 finally 释放 brush / affine；Meas 区分 tempImage 是否入参
+          （ownedTemp），只释放自己新建的对象，避免误伤外传引用。
+验证  : build_check / 各插件编译均 RC=0，整链 Build（含 VM.Halcon 项目引用）通过；
+        6 个易被 Clean 的内容项齐全。
+验收  : [待现场确认] 循环运行观察私有内存与模块耗时稳定；识别结果与升级前一致。
+备注  : 涉及公共库与多插件，随全量包整体替换 00Exe。
+
+################################################################################
+#  第一部分补录  图像显示类（第 52 项，2026-12-15）
+################################################################################
+
+================================================================================
+52  【图像显示】ROI 拖动小手柄大小可调（系统参数）    2026-12-15
+================================================================================
+现象  : ROI 上青色拖动小方块（手柄）大小写死，截图里手柄过大遮挡小目标；缩小
+        画面时又显得太大或抓不住。
+根因  : 03ThirdPartyDll\VM.Halcon\Model\ROI.cs 中 HandleHalfSize /
+        HandleHalfSizeRect1 / HandleHalfSizeTiny 是 const（4 → 12 / 18 / 3，11-26
+        统一放大 3 倍），调整尺寸只能改代码重编公共库。
+改动  : 03ThirdPartyDll\VM.Halcon\Model\ROI.cs
+        · 三个常量改为静态属性（默认 12，矩形类 1.5 倍、坐标直线 1/4 最小 1），
+          新增 SetHandleHalfSize(double)：夹取 [1,100]，0/负数/NaN 回退默认 12。
+        01Main\VM.Start\PersistentData\SystemConfig.cs
+        · 新增 RoiHandleHalfSize（JSON 配置，默认 12，非法值读取时回退 12）。
+        01Main\VM.Start\ViewModels\SystemParamViewModel.cs
+        01Main\VM.Start\Views\SystemParamView.xaml
+        · 系统参数【其它】页新增「ROI手柄大小」数值框（2 ~ 60，默认 12），
+          点【确认】立即 SetHandleHalfSize 并写入系统配置，下次启动保持。
+        01Main\VM.Start\App.xaml.cs
+        · 启动 LoadSystemConfig() 后应用 ROI 手柄大小（老配置无字段用默认 12）。
+验证  : 编译 VM.Halcon / VM.Start RC=0；RegressionTool 新增 [15] 段（默认 12 / 矩形
+        18 / 坐标直线 3、设 6 后 6/9/1.5、0 回退 12、超限夹 100、直线最小 1、
+        配置默认与读写），最终 93 PASS / 0 FAIL；全量包里 VM.Halcon.dll（根与
+        Plugins 两处同步）与 VM.Start.exe 均已核对 MD5。
+验收  : [待现场确认] 系统参数 → 其它 → 调整「ROI手柄大小」→ 确认，界面 ROI 手柄
+        立即变小/变大；重启软件后保持该设置；老配方无需重新保存。
+备注  : 改公共库 + 主程序，按约定出全量包；包内同步更新 00Exe\VM.Halcon.dll 与
+        00Exe\Plugins\VM.Halcon.dll。
+
+################################################################################
+#  清单结束
+################################################################################
